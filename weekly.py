@@ -143,20 +143,32 @@ def analyze_weekly(symbol, current_price):
             score += 1
             reasons.append(f"周放量 {cur_vol/avg_vol:.1f}倍")
 
-    # 入场价：周MA5 或 收盘价 * 0.99
-    entry = round(wma["ma5"] if wma["ma5"] else current_price * 0.99, 2)
-    if entry > current_price:
-        entry = round(current_price * 0.99, 2)
+    # 过滤：现价偏离周MA5超过15%，短期暴涨超买，不推荐
+    if wma["ma5"] and current_price > wma["ma5"] * 1.15:
+        return None
 
-    # 目标价：周布林上轨 / 前高 * 1.02 / 入场价*(1+周均涨幅*2)，取合理值
+    # 入场价：周MA5，但限制在现价的 93%~99% 之间，避免等不到成交
+    if wma["ma5"]:
+        entry = max(wma["ma5"], current_price * 0.93)
+    else:
+        entry = current_price * 0.97
+    entry = min(entry, current_price * 0.99)
+    entry = round(entry, 2)
+
+    # 目标价：周布林上轨 / 前高 * 1.02，取较高者
     wboll = calculate_bollinger(wk)
     recent_high = wk["最高"].tail(10).max()
     targets = []
     if wboll["upper"]:
         targets.append(wboll["upper"])
     targets.append(recent_high * 1.02)
-    # 限制目标价不超过入场价 * 1.30（周级别 30% 上限）
-    target = min(max(targets), entry * 1.30)
+    target = max(targets)
+
+    # 目标价必须高于现价，否则说明已超买，不推荐
+    if target <= current_price:
+        return None
+    # 目标价上限：不超过现价 * 1.30（周级别 30%）
+    target = min(target, current_price * 1.30)
     target = round(target, 2)
 
     expected = round((target - entry) / entry * 100, 2)
