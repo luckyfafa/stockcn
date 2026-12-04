@@ -1,0 +1,50 @@
+{
+  "records": [
+    {
+      "date": "2026-12-04",
+      "name": "上证指数",
+      "secid": "1.000001",
+      "close": 3618.69,
+      "chg_pct": -1.24,
+      "score": 3,
+      "direction": "看涨",
+      "confidence": 74,
+      "reasons": [
+        "RSI 51.8",
+        "MACD多头(金叉)",
+        "MACD绿柱放大",
+        "跌破5日线",
+        "站上10日线",
+        "站上20日线"
+      ],
+      "next_date": null,
+      "next_close": null,
+      "next_chg_pct": null,
+      "actual": null,
+      "hit": null
+    },
+    {
+      "date": "2026-12-04",
+      "name": "深证成指",
+      "secid": "0.399001",
+      "close": 10701.06,
+      "chg_pct": -3.03,
+      "score": -1,
+      "direction": "震荡",
+      "confidence": 58,
+      "reasons": [
+        "RSI 50.2",
+        "MACD多头(金叉)",
+        "MACD绿柱放大",
+        "跌破5日线",
+        "站上10日线",
+        "跌破20日线"
+      ],
+      "next_date": null,
+      "next_close": null,
+      "next_chg_pct": null,
+      "actual": null,
+      "hit": null
+    }
+  ]
+}

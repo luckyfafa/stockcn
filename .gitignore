@@ -3,14 +3,10 @@ __pycache__/
 *.pyc
 *.pyo
 
-# 运行期数据(预测/验证落盘)
-data/
+# 运行期临时文件(保留 data/market.json 以便每日提交)
+data/*.tmp
 
 # 环境
 .env
 .venv/
 venv/
-
-# 探针临时文件
-_env.txt
-env_probe.txt

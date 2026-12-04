@@ -1,88 +1,88 @@
-# A股次日预测与验证系统
+# 沪深大盘次日预测与验证
 
-基于东方财富公开行情接口，每日收盘后预测次日倾向上涨的 A 股（技术面评分 + 预期收益），
-并在下一交易日用真实日K自动验证预测结果，统计命中率。
+只看**沪深大盘**（上证指数、深证成指）：每日收盘后自动预测次日方向（看涨/看跌/震荡），
+并在下一交易日用真实收盘价验证是否命中，网页实时展示预测、验证明细与命中率。
 
-## 功能
+**全自动**：由 GitHub Actions 每个交易日 15:35（北京时间）自动运行预测+验证，
+并把结果提交回仓库；Render 页面直接读取结果，无需你手动操作。
 
-- **预测**：抓取两市涨幅榜（剔除涨停）→ 对候选股做 RSI / MACD / 均线 / 布林带 / 量能评分 → 输出次日看涨 TOP 10。
-- **验证**：根据真实日K校验历史预测的次日方向、是否触发止盈/止损，以及实现收益。
-- **网页**：展示今日预测、历史验证明细与命中率统计；支持一键预测 / 验证。
-- **定时**：默认每个交易日 15:35（北京时间）自动预测，09:10 自动验证上一交易日预测。
+## 预测原理
+
+基于指数的日K技术指标综合打分：
+
+- **MACD**：金叉/死叉、红绿柱变化
+- **均线**：是否站上 5 / 10 / 20 日线
+- **RSI**：超买（>70）/ 超卖（<30）
+- **布林带**：位置是否接近上/下轨
+
+综合得分 ≥2 判为「看涨」、≤-2 判为「看跌」，其余为「震荡」（震荡不下注、不计入命中率）。
 
 ## 文件说明
 
 | 文件 | 说明 |
 | --- | --- |
-| `app.py` | Flask 网页应用，复用 `stock_predict.py` 的选股逻辑，新增验证与统计 |
-| `stock_predict.py` | 核心预测逻辑（行情抓取 + 技术指标评分） |
+| `market.py` | 大盘数据抓取、方向预测、次日验证、统计 |
+| `app.py` | Flask 网页应用（读取 `data/market.json`） |
 | `templates/index.html` | 网页模板 |
-| `requirements.txt` | Python 依赖 |
-| `render.yaml` | Render 一键部署配置（Blueprint） |
-| `data/` | 运行期生成：`predictions.json`（预测）、`verification.json`（验证） |
+| `run_daily.py` | 每日任务入口（预测+验证+落盘），供 GitHub Actions 调用 |
+| `.github/workflows/daily.yml` | 每交易日自动运行并提交结果 |
+| `data/market.json` | 预测与验证数据（由 Actions 每日更新并提交） |
+| `stock_predict.py` | 提供技术指标计算函数 |
+| `render.yaml` / `requirements.txt` | Render 部署配置与依赖 |
 
 ## 本地运行
 
 ```bash
 pip install -r requirements.txt
-python app.py
-# 浏览器打开 http://localhost:5000
+python run_daily.py     # 生成/更新 data/market.json
+python app.py           # 启动网页 http://localhost:5000
 ```
 
-命令行直接跑预测（不启动网页）：
-
-```bash
-python stock_predict.py
-```
+网页按钮（立即预测 / 验证历史）仅用于手动刷新，日常无需点击。
 
 ## 一、上传到 GitHub
 
-在项目目录下执行（把 `<你的仓库地址>` 换成实际地址）：
+在项目目录执行（仓库地址替换为你的）：
 
 ```bash
 git init
-git add app.py stock_predict.py templates/index.html requirements.txt render.yaml .gitignore README.md
-git commit -m "feat: A股次日预测与验证网页应用"
+git add app.py market.py run_daily.py stock_predict.py templates/index.html \
+        .github/workflows/daily.yml requirements.txt render.yaml .gitignore README.md data/market.json
+git commit -m "feat: 沪深大盘次日预测与验证"
 git branch -M main
-git remote add origin <你的仓库地址>
+git remote add origin https://github.com/<用户名>/<仓库名>.git
 git push -u origin main
 ```
 
-> 仓库根目录必须是本项目目录（`render.yaml`、`app.py` 位于根目录）。
-> 若使用网页版 GitHub，也可先创建空仓库，再按提示推送。
+推送后：仓库 **Actions** 页会出现 `daily-market` 工作流，可按 **Run workflow** 先手动跑一次；
+之后每个交易日会自动更新。
+
+> 若工作流需要推送权限：仓库 **Settings → Actions → General → Workflow permissions**
+> 选择 **Read and write permissions** 并保存。
 
 ## 二、部署到 Render
 
-1. 登录 [Render Dashboard](https://dashboard.render.com/)，点击 **New → Blueprint**。
-2. 连接刚才的 GitHub 仓库，Render 会自动读取根目录的 `render.yaml`。
-3. 确认后点击 **Deploy Blueprint**，等待构建完成。
-4. 部署成功后会得到一个 `https://<name>.onrender.com` 网址，打开即为预测网页。
+1. [Render Dashboard](https://dashboard.render.com/) → **New → Blueprint**。
+2. 连接该 GitHub 仓库，Render 自动读取根目录 `render.yaml`。
+3. 点击 **Deploy Blueprint**，完成后访问 `https://<name>.onrender.com`。
 
-也可以在 Render 里选 **New → Web Service** 手动配置：
+手动配置等价方式：
 
 - Build Command：`pip install -r requirements.txt`
-- Start Command：`gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 300`
-- 环境变量：`PYTHON_VERSION=3.11.10`
+- Start Command：`gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`
 
-## 三、每日自动化
+Render 开启了自动部署：Actions 每次提交 `data/market.json` 后，页面会自动更新为最新数据。
 
-- 应用内置定时任务（APScheduler，Asia/Shanghai）：交易日 15:35 预测、09:10 验证。
-- 注意：Render 免费实例在一段时间无访问后会休眠，休眠期间内置定时不会触发。
-  如需稳定每日运行，可二选一：
-  1. 升级实例保持常驻；或
-  2. 在 Render 新建 **Cron Job**（付费）每日定时请求 `https://<你的网址>/api/run?mode=all` 唤醒并执行。
-
-手动触发接口：
+## 接口
 
 ```
-GET /api/run?mode=predict   # 仅预测
-GET /api/run?mode=verify    # 仅验证
-GET /api/run?mode=all       # 预测 + 验证
-GET /api/data               # 查看当前数据
+GET /                 # 网页
+GET /api/data         # 当前预测/验证/统计数据
+GET /api/run?mode=all # 手动触发预测+验证（网页按钮用）
+GET /healthz          # 健康检查
 ```
 
-## 说明与风险提示
+## 风险提示
 
-- 数据来自东方财富公开接口，仅供研究学习使用。
-- 预测依据公开行情与技术指标，**不构成任何投资建议**。投资有风险，入市需谨慎。
-- Render 免费实例磁盘为临时存储，重新部署会清空历史 `data/`；如需长期留存，请挂载持久化磁盘。
+数据来自东方财富公开接口，仅供研究学习。本页结论由公开行情与技术指标自动生成，
+**不构成任何投资建议**。投资有风险，入市需谨慎。
