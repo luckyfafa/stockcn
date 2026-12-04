@@ -28,7 +28,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 周选股 + 验证
-        run: python -c "import weekly; print(weekly.run_weekly())"
+        run: python -c "import weekly; weekly.screen_weekly(force=True); weekly.verify_batches()"
 
       - name: 提交更新
         run: |
