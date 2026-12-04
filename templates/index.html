@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A股次日预测与验证系统</title>
+<style>
+  :root{--bg:#0f1420;--card:#171d2b;--line:#242c40;--txt:#e6ebf5;--muted:#8b96ad;
+        --up:#ff4d4f;--down:#22c55e;--accent:#3b82f6;--gold:#f5a623}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{font-size:20px;margin:0}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--muted);font-size:12px;margin-top:4px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;
+         font-size:14px;cursor:pointer;transition:.15s}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  button:hover{opacity:.88}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .status{margin-top:14px;padding:10px 14px;background:var(--card);border:1px solid var(--line);
+          border-radius:10px;color:var(--muted);font-size:13px;display:flex;gap:10px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:0 0 auto}
+  .dot.busy{background:var(--gold);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card .k{color:var(--muted);font-size:12px}
+  .card .v{font-size:22px;font-weight:600;margin-top:6px}
+  h2{font-size:16px;margin:26px 0 10px}
+  .tblbox{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;white-space:nowrap}
+  th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);font-size:13px}
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+  th{color:var(--muted);font-weight:500;font-size:12px;background:#131a27;position:sticky;top:0}
+  tr:last-child td{border-bottom:0}
+  tr:hover td{background:#1b2334}
+  .up{color:var(--up)} .down{color:var(--down)}
+  .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;background:#243049}
+  .tag.ok{background:rgba(34,197,94,.18);color:#4ade80}
+  .tag.bad{background:rgba(255,77,79,.18);color:#ff7875}
+  .tag.k{background:rgba(245,166,35,.18);color:var(--gold)}
+  .reasons{color:var(--muted);font-size:12px;white-space:normal;max-width:320px}
+  .empty{color:var(--muted);padding:22px;text-align:center}
+  footer{color:var(--muted);font-size:12px;margin-top:28px;line-height:1.7}
+  .score{color:var(--gold);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>A股 <span>次日预测</span> 与验证系统</h1>
+      <div class="sub" id="sub">数据源：东方财富 · 仅供研究参考</div>
+    </div>
+    <div class="btns">
+      <button id="btnPredict">立即预测</button>
+      <button id="btnVerify" class="ghost">验证历史</button>
+      <button id="btnRefresh" class="ghost">刷新</button>
+    </div>
+  </header>
+
+  <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">加载中...</span></div>
+
+  <div class="cards" id="cards"></div>
+
+  <h2>今日预测 TOP <span id="pickCount">-</span></h2>
+  <div class="tblbox"><table>
+    <thead><tr><th>#</th><th>股票</th><th>代码</th><th>收盘价</th><th>涨幅</th><th>换手率</th>
+      <th>评分</th><th>建议买入</th><th>目标价</th><th>预期收益</th><th>理由</th></tr></thead>
+    <tbody id="pickBody"><tr><td colspan="11" class="empty">暂无预测数据</td></tr></tbody>
+  </table></div>
+
+  <h2>历史预测验证</h2>
+  <div class="tblbox"><table>
+    <thead><tr><th>预测日</th><th>股票</th><th>代码</th><th>预测价</th><th>次日收盘</th>
+      <th>次日涨跌</th><th>方向</th><th>入场</th><th>结果</th><th>实现收益</th></tr></thead>
+    <tbody id="verBody"><tr><td colspan="10" class="empty">暂无验证数据</td></tr></tbody>
+  </table></div>
+
+  <footer>
+    风险提示：以上预测基于公开行情与技术指标自动生成，仅供研究参考，不构成任何投资建议。<br>
+    投资有风险，入市需谨慎。
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let polling = null;
+
+function pctCls(v){ return v > 0 ? 'up' : (v < 0 ? 'down' : ''); }
+function pct(v){ return (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%'; }
+
+function renderCards(s){
+  if(!s || !s.samples){ $('cards').innerHTML = ''; return; }
+  const items = [
+    ['验证样本', s.samples, ''],
+    ['次日方向正确率', s.direction_rate + '%', s.direction_rate >= 50 ? 'up' : 'down'],
+    ['平均次日涨跌', pct(s.avg_next_chg), pctCls(s.avg_next_chg)],
+    ['入场触发率', s.fill_rate + '%', ''],
+    ['止盈率', s.win_rate + '%', 'up'],
+    ['止损率', s.stop_rate + '%', 'down'],
+    ['平均实现收益', pct(s.avg_realized), pctCls(s.avg_realized)],
+  ];
+  $('cards').innerHTML = items.map(([k,v,c]) =>
+    `<div class="card"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
+}
+
+function renderPicks(batch){
+  if(!batch || !batch.picks || !batch.picks.length){
+    $('pickBody').innerHTML = '<tr><td colspan="11" class="empty">暂无预测数据，点击「立即预测」生成</td></tr>';
+    $('pickCount').textContent = '0'; return;
+  }
+  $('pickCount').textContent = batch.picks.length;
+  $('pickBody').innerHTML = batch.picks.map((p,i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td>${p.name}</td>
+      <td>${p.code}</td>
+      <td>${Number(p.price).toFixed(2)}</td>
+      <td class="up">${pct(p.chg)}</td>
+      <td>${p.turnover}%</td>
+      <td class="score">${p.score}</td>
+      <td>${Number(p.entry).toFixed(2)}</td>
+      <td>${Number(p.target).toFixed(2)}</td>
+      <td class="${pctCls(p.expected_return)}">${pct(p.expected_return)}</td>
+      <td class="reasons">${(p.reasons||[]).join('、')}</td>
+    </tr>`).join('');
+}
+
+function renderVer(records){
+  if(!records || !records.length){
+    $('verBody').innerHTML = '<tr><td colspan="10" class="empty">暂无验证数据（需等下一交易日行情产生）</td></tr>';
+    return;
+  }
+  $('verBody').innerHTML = records.map(r => {
+    const dir = r.direction_ok
+      ? '<span class="tag ok">✔ 命中</span>' : '<span class="tag bad">✘ 未中</span>';
+    const res = r.exit_reason === '止盈' ? '<span class="tag ok">止盈</span>'
+      : r.exit_reason === '止损' ? '<span class="tag bad">止损</span>'
+      : r.exit_reason === '未入场' ? '<span class="tag">未入场</span>'
+      : '<span class="tag k">' + r.exit_reason + '</span>';
+    const ret = r.realized_ret_pct == null ? '-' :
+      `<span class="${pctCls(r.realized_ret_pct)}">${pct(r.realized_ret_pct)}</span>`;
+    return `<tr>
+      <td>${r.asof}</td><td>${r.name}</td><td>${r.code}</td>
+      <td>${Number(r.price).toFixed(2)}</td><td>${Number(r.next_close).toFixed(2)}</td>
+      <td class="${pctCls(r.next_chg_pct)}">${pct(r.next_chg_pct)}</td>
+      <td>${dir}</td>
+      <td>${r.entry_filled ? '已入场' : '—'}</td>
+      <td>${res}</td><td>${ret}</td>
+    </tr>`;
+  }).join('');
+}
+
+function setBusy(busy){
+  ['btnPredict','btnVerify','btnRefresh'].forEach(id => $(id).disabled = busy);
+  $('dot').className = 'dot' + (busy ? ' busy' : '');
+}
+
+async function load(){
+  try{
+    const d = await (await fetch('/api/data')).json();
+    const st = d.status || {};
+    setBusy(!!st.running);
+    $('statusTxt').textContent = (st.running ? '运行中 · ' : '') + (st.message || '空闲')
+      + (st.finished ? ' · 最近完成 ' + st.finished : '')
+      + (d.today ? ' · 预测日 ' + d.today.asof : '');
+    renderCards(d.stats);
+    renderPicks(d.today);
+    renderVer(d.records);
+    if(st.running && !polling){ polling = setInterval(load, 3000); }
+    if(!st.running && polling){ clearInterval(polling); polling = null; }
+  }catch(e){
+    $('statusTxt').textContent = '加载失败: ' + e;
+  }
+}
+
+async function run(mode){
+  setBusy(true);
+  $('statusTxt').textContent = '已提交，处理中...';
+  await fetch('/api/run?mode=' + mode, {method:'POST'});
+  if(!polling) polling = setInterval(load, 3000);
+  load();
+}
+
+$('btnPredict').onclick = () => run('predict');
+$('btnVerify').onclick = () => run('verify');
+$('btnRefresh').onclick = () => load();
+load();
+</script>
+</body>
+</html>

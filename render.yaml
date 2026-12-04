@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: stock-predict
+    runtime: python
+    plan: free
+    region: singapore          # 靠近中国内地，便于访问东方财富行情接口
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 300
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.10
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # 可选：调整预测参数
+      # - key: TOP_N_CANDIDATES
+      #   value: "40"
+      # - key: MIN_SCORE
+      #   value: "3"
+      # - key: TOP_PICKS
+      #   value: "10"
