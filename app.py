@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""沪深大盘次日预测与验证 · 网页应用（Render 部署）。
+"""周度选股网页应用（Render 部署）。
 
-- 预测: 上证指数 / 深证成指 的次日方向（看涨/看跌/震荡）与信心
-- 验证: 次日用真实收盘价校验方向是否命中
-- 数据: 由 GitHub Actions 每日自动更新并提交，网页直接读取 data/market.json
+- 选股: 每周五收盘后筛选下周值得持有的 A 股（周线趋势 + 日线配合）
+- 验证: 持仓 5 个交易日后用真实行情判定止盈/止损/到期收益
+- 数据: 由 GitHub Actions 每周自动更新并提交，网页直接读取 data/weekly.json
 """
 import os
 import threading
@@ -11,7 +11,7 @@ from datetime import datetime
 
 from flask import Flask, render_template, jsonify, request
 
-import market
+import weekly
 
 app = Flask(__name__)
 
@@ -53,20 +53,14 @@ def index():
 
 @app.route("/api/data")
 def api_data():
-    store = market._load()
-    records = sorted(store.get("records", []), key=lambda r: (r["date"], r["name"]), reverse=True)
-
-    # 每个指数取最近一条
-    latest = {}
-    for r in records:
-        latest.setdefault(r["name"], r)
-    latest_list = [latest[idx["name"]] for idx in market.INDEXES if idx["name"] in latest]
-
+    store = weekly._load()
+    batches = sorted(store.get("batches", []), key=lambda b: b["week"], reverse=True)
+    latest = batches[0] if batches else None
     return jsonify({
         "status": STATE,
-        "latest": latest_list,
-        "records": records[:120],
-        "stats": market.compute_stats(store.get("records", [])),
+        "latest": latest,
+        "batches": batches[:12],
+        "stats": weekly.compute_stats(store.get("batches", [])),
     })
 
 
@@ -76,13 +70,14 @@ def api_run():
     force = request.args.get("force", "0") == "1"
 
     def job():
-        if mode == "predict":
-            _set_message(f"预测完成: 新增 {len(market.predict_today(force=force))} 条")
+        if mode == "screen":
+            r = weekly.screen_weekly(force=force)
+            _set_message(f"选股完成: {r}")
         elif mode == "verify":
-            _set_message(f"验证完成: {market.verify_pending()} 条")
+            _set_message(f"验证完成: {weekly.verify_batches()} 条")
         else:
-            res = market.run_daily()
-            _set_message(f"预测新增 {len(res['predicted'])} 条, 验证 {res['verified']} 条")
+            r = weekly.run_weekly()
+            _set_message(f"选股 {r['screen']}; 验证 {r['verified']} 条")
 
     started = _run_async(mode, job)
     return jsonify({"started": started, "status": STATE})

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>沪深大盘次日预测与验证</title>
+<title>周度选股 · 下周潜力股</title>
 <style>
   :root{--bg:#0f1420;--card:#171d2b;--line:#242c40;--txt:#e6ebf5;--muted:#8b96ad;
         --up:#ff4d4f;--down:#22c55e;--accent:#3b82f6;--gold:#f5a623}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--txt);
        font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px}
-  .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
   header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
   h1{font-size:20px;margin:0}
   h1 span{color:var(--gold)}
@@ -26,16 +26,9 @@
   .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:0 0 auto}
   .dot.busy{background:var(--gold);animation:pulse 1s infinite}
   @keyframes pulse{50%{opacity:.3}}
-  h2{font-size:16px;margin:26px 0 10px}
-  .idxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:18px}
-  .idx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-  .idx .top{display:flex;justify-content:space-between;align-items:baseline}
-  .idx .nm{font-size:16px;font-weight:600}
-  .idx .dt{color:var(--muted);font-size:12px}
-  .idx .px{font-size:30px;font-weight:700;margin:8px 0 2px}
-  .idx .chg{font-size:14px}
-  .idx .pred{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .idx .reasons{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.7}
+  .weektag{display:inline-block;background:rgba(245,166,35,.15);color:var(--gold);
+           padding:3px 10px;border-radius:6px;font-size:13px;font-weight:600}
+  h2{font-size:16px;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
   .card .k{color:var(--muted);font-size:12px}
@@ -49,24 +42,25 @@
   tr:hover td{background:#1b2334}
   .up{color:var(--up)} .down{color:var(--down)}
   .tag{display:inline-block;padding:3px 10px;border-radius:8px;font-size:13px;background:#243049}
-  .tag.bull{background:rgba(255,77,79,.18);color:#ff7875}
-  .tag.bear{background:rgba(34,197,94,.18);color:#4ade80}
-  .tag.flat{background:rgba(245,166,35,.16);color:var(--gold)}
   .tag.ok{background:rgba(34,197,94,.18);color:#4ade80}
   .tag.bad{background:rgba(255,77,79,.18);color:#ff7875}
+  .tag.flat{background:rgba(245,166,35,.16);color:var(--gold)}
+  .score{color:var(--gold);font-weight:600}
+  .reasons{color:var(--muted);font-size:12px;white-space:normal;max-width:340px;line-height:1.6}
   .empty{color:var(--muted);padding:22px;text-align:center}
   footer{color:var(--muted);font-size:12px;margin-top:28px;line-height:1.7}
+  .hist-week{color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <h1>沪深大盘 <span>次日预测</span> 与验证</h1>
-      <div class="sub" id="sub">上证指数 · 深证成指 · 每日自动更新</div>
+      <h1>周度选股 · <span>下周潜力股</span></h1>
+      <div class="sub">基于周线趋势 + 日线配合 · 每周五收盘后自动更新 · 持仓约 5 个交易日</div>
     </div>
     <div class="btns">
-      <button id="btnPredict">立即预测</button>
+      <button id="btnScreen">立即选股</button>
       <button id="btnVerify" class="ghost">验证历史</button>
       <button id="btnRefresh" class="ghost">刷新</button>
     </div>
@@ -74,89 +68,95 @@
 
   <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">加载中...</span></div>
 
-  <h2>今日大盘预测</h2>
-  <div class="idxgrid" id="idxGrid"><div class="empty">暂无数据，点击「立即预测」</div></div>
-
   <div class="cards" id="cards"></div>
 
-  <h2>历史预测验证</h2>
+  <h2>本周推荐 <span class="weektag" id="weekTag">-</span></h2>
   <div class="tblbox"><table>
-    <thead><tr><th>日期</th><th>指数</th><th>收盘</th><th>当日涨跌</th><th>预测方向</th>
-      <th>信心</th><th>次日</th><th>次日涨跌</th><th>实际</th><th>命中</th></tr></thead>
-    <tbody id="verBody"><tr><td colspan="10" class="empty">暂无数据</td></tr></tbody>
+    <thead><tr><th>#</th><th>股票</th><th>代码</th><th>现价</th><th>当日涨幅</th><th>评分</th>
+      <th>建议买入</th><th>目标价</th><th>止损</th><th>预期收益</th><th>入选理由</th></tr></thead>
+    <tbody id="pickBody"><tr><td colspan="11" class="empty">暂无选股数据，点击「立即选股」生成</td></tr></tbody>
+  </table></div>
+
+  <h2>历史选股验证</h2>
+  <div class="tblbox"><table>
+    <thead><tr><th>周</th><th>股票</th><th>代码</th><th>买入价</th><th>目标</th><th>止损</th>
+      <th>出场日</th><th>出场价</th><th>结果</th><th>实现收益</th></tr></thead>
+    <tbody id="histBody"><tr><td colspan="10" class="empty">暂无验证数据</td></tr></tbody>
   </table></div>
 
   <footer>
-    风险提示：本页基于公开行情与技术指标自动生成，仅供研究参考，不构成任何投资建议。投资有风险，入市需谨慎。
+    策略说明：周线 MACD 金叉/多头排列 + 周 RSI 健康区间 + 日线站上 20 日线，综合评分 ≥5 且预期收益 ≥8% 入选。<br>
+    止损 8%，目标位取周布林上轨/前高，持仓不超过 5 个交易日。<br>
+    风险提示：本页由公开行情与技术指标自动生成，仅供研究参考，不构成任何投资建议。投资有风险，入市需谨慎。
   </footer>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
 let polling = null;
-
 const pct = v => (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
 const cls = v => v > 0 ? 'up' : (v < 0 ? 'down' : '');
-const dirTag = d => d === '看涨' ? '<span class="tag bull">看涨</span>'
-  : d === '看跌' ? '<span class="tag bear">看跌</span>'
-  : '<span class="tag flat">震荡</span>';
 
-function renderIdx(list){
-  if(!list || !list.length){ $('idxGrid').innerHTML = '<div class="empty">暂无数据，点击「立即预测」</div>'; return; }
-  $('idxGrid').innerHTML = list.map(r => {
-    const verified = r.next_date
-      ? `<div class="idx-ver" style="margin-top:10px;color:var(--muted);font-size:12px">
-           次日(${r.next_date}) 收盘 ${Number(r.next_close).toFixed(2)}
-           <span class="${cls(r.next_chg_pct)}">(${pct(r.next_chg_pct)})</span>
-           · ${r.hit === true ? '<span class="tag ok">已命中</span>' : (r.hit === false ? '<span class="tag bad">未命中</span>' : '震荡不计')}
-         </div>` : '<div style="margin-top:10px;color:var(--muted);font-size:12px">次日结果待验证</div>';
-    return `<div class="idx">
-      <div class="top"><span class="nm">${r.name}</span><span class="dt">${r.date}</span></div>
-      <div class="px">${Number(r.close).toFixed(2)}</div>
-      <div class="chg ${cls(r.chg_pct)}">当日 ${pct(r.chg_pct)}</div>
-      <div class="pred">次日预判 ${dirTag(r.direction)}
-        <span style="color:var(--muted)">信心 ${r.confidence}% · 评分 ${r.score}</span></div>
-      <div class="reasons">${(r.reasons||[]).join(' · ')}</div>
-      ${verified}
-    </div>`;
-  }).join('');
-}
-
-function renderCards(st){
-  if(!st){ $('cards').innerHTML=''; return; }
+function renderCards(s){
+  if(!s){ $('cards').innerHTML=''; return; }
   const items = [
-    ['累计预测', st.predictions ?? 0, ''],
-    ['已验证样本', st.samples ?? 0, ''],
-    ['方向命中率', (st.hit_rate ?? 0) + '%', (st.hit_rate ?? 0) >= 50 ? 'up' : 'down'],
-    ['平均次日涨跌', pct(st.avg_next_chg ?? 0), cls(st.avg_next_chg ?? 0)],
+    ['累计周数', s.weeks ?? 0, ''],
+    ['累计选股', s.total_picks ?? 0, ''],
+    ['已验证', s.judged ?? 0, ''],
+    ['止盈胜率', (s.win_rate ?? 0) + '%', (s.win_rate ?? 0) >= 50 ? 'up' : 'down'],
+    ['平均实现收益', pct(s.avg_realized ?? 0), cls(s.avg_realized ?? 0)],
+    ['最佳', pct(s.best ?? 0), 'up'],
+    ['最差', pct(s.worst ?? 0), 'down'],
   ];
-  (st.by_index || []).forEach(b => items.push([b.name + ' 命中率', b.hit_rate + '%', b.hit_rate >= 50 ? 'up' : 'down']));
   $('cards').innerHTML = items.map(([k,v,c]) =>
     `<div class="card"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
 }
 
-function renderVer(records){
-  if(!records || !records.length){
-    $('verBody').innerHTML = '<tr><td colspan="10" class="empty">暂无数据</td></tr>'; return;
+function renderPicks(batch){
+  if(!batch || !batch.picks || !batch.picks.length){
+    $('pickBody').innerHTML = '<tr><td colspan="11" class="empty">暂无选股数据，点击「立即选股」生成</td></tr>';
+    $('weekTag').textContent = '-'; return;
   }
-  $('verBody').innerHTML = records.map(r => {
-    const hit = r.hit === true ? '<span class="tag ok">✔</span>'
-      : r.hit === false ? '<span class="tag bad">✘</span>' : '<span class="tag flat">—</span>';
-    const actual = r.actual ? `<span class="${r.actual === '涨' ? 'up' : (r.actual === '跌' ? 'down' : '')}">${r.actual}</span>` : '—';
-    const nextChg = r.next_chg_pct == null ? '—' : `<span class="${cls(r.next_chg_pct)}">${pct(r.next_chg_pct)}</span>`;
-    return `<tr>
-      <td>${r.date}</td><td>${r.name}</td>
-      <td>${Number(r.close).toFixed(2)}</td>
-      <td class="${cls(r.chg_pct)}">${pct(r.chg_pct)}</td>
-      <td>${r.direction}</td><td>${r.confidence}%</td>
-      <td>${r.next_date || '—'}</td><td>${nextChg}</td>
-      <td>${actual}</td><td>${hit}</td>
-    </tr>`;
-  }).join('');
+  $('weekTag').textContent = batch.week + ' · ' + batch.date;
+  $('pickBody').innerHTML = batch.picks.map((p,i) => `
+    <tr>
+      <td>${i+1}</td><td>${p.name}</td><td>${p.code}</td>
+      <td>${Number(p.price).toFixed(2)}</td>
+      <td class="up">${pct(p.chg_pct)}</td>
+      <td class="score">${p.score}</td>
+      <td>${Number(p.entry).toFixed(2)}</td>
+      <td>${Number(p.target).toFixed(2)}</td>
+      <td class="down">${Number(p.stop).toFixed(2)}</td>
+      <td class="${cls(p.expected_return)}">${pct(p.expected_return)}</td>
+      <td class="reasons">${(p.reasons||[]).join('、')}</td>
+    </tr>`).join('');
+}
+
+function renderHist(batches){
+  const rows = [];
+  batches.forEach(b => (b.picks||[]).forEach(p => {
+    if(!p.exit_reason) return;
+    const res = p.exit_reason === '止盈' ? '<span class="tag ok">止盈</span>'
+      : p.exit_reason === '止损' ? '<span class="tag bad">止损</span>'
+      : p.exit_reason === '未入场' ? '<span class="tag">未入场</span>'
+      : '<span class="tag flat">持有到期</span>';
+    const ret = p.realized_ret_pct == null ? '—'
+      : `<span class="${cls(p.realized_ret_pct)}">${pct(p.realized_ret_pct)}</span>`;
+    rows.push(`<tr>
+      <td class="hist-week">${b.week}</td><td>${p.name}</td><td>${p.code}</td>
+      <td>${Number(p.entry).toFixed(2)}</td>
+      <td>${Number(p.target).toFixed(2)}</td>
+      <td>${Number(p.stop).toFixed(2)}</td>
+      <td>${p.exit_date || '—'}</td>
+      <td>${p.exit_price != null ? Number(p.exit_price).toFixed(2) : '—'}</td>
+      <td>${res}</td><td>${ret}</td>
+    </tr>`);
+  }));
+  $('histBody').innerHTML = rows.join('') || '<tr><td colspan="10" class="empty">暂无验证数据</td></tr>';
 }
 
 function setBusy(busy){
-  ['btnPredict','btnVerify','btnRefresh'].forEach(id => $(id).disabled = busy);
+  ['btnScreen','btnVerify','btnRefresh'].forEach(id => $(id).disabled = busy);
   $('dot').className = 'dot' + (busy ? ' busy' : '');
 }
 
@@ -167,9 +167,9 @@ async function load(){
     setBusy(!!st.running);
     $('statusTxt').textContent = (st.running ? '运行中 · ' : '') + (st.message || '空闲')
       + (st.finished ? ' · 最近完成 ' + st.finished : '');
-    renderIdx(d.latest);
     renderCards(d.stats);
-    renderVer(d.records);
+    renderPicks(d.latest);
+    renderHist(d.batches || []);
     if(st.running && !polling){ polling = setInterval(load, 3000); }
     if(!st.running && polling){ clearInterval(polling); polling = null; }
   }catch(e){ $('statusTxt').textContent = '加载失败: ' + e; }
@@ -177,13 +177,13 @@ async function load(){
 
 async function run(mode){
   setBusy(true);
-  $('statusTxt').textContent = '已提交，处理中...';
+  $('statusTxt').textContent = '已提交，处理中（周线分析约需 1-2 分钟）...';
   await fetch('/api/run?mode=' + mode, {method:'POST'});
   if(!polling) polling = setInterval(load, 3000);
   load();
 }
 
-$('btnPredict').onclick = () => run('predict');
+$('btnScreen').onclick = () => run('screen');
 $('btnVerify').onclick = () => run('verify');
 $('btnRefresh').onclick = () => load();
 load();

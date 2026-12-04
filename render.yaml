@@ -1,11 +1,11 @@
 services:
   - type: web
-    name: hs-index-predict
+    name: weekly-stock-pick
     runtime: python
     plan: free
-    region: singapore          # 靠近中国内地，便于访问东方财富行情接口
+    region: singapore
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 300
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION

@@ -1,88 +1,76 @@
-# 沪深大盘次日预测与验证
+# 周度选股 · 下周潜力股
 
-只看**沪深大盘**（上证指数、深证成指）：每日收盘后自动预测次日方向（看涨/看跌/震荡），
-并在下一交易日用真实收盘价验证是否命中，网页实时展示预测、验证明细与命中率。
+每周五收盘后自动筛选**下周值得持有的 A 股**，基于周线趋势 + 日线配合，
+持仓约 5 个交易日，下周末用真实行情验证止盈/止损/到期收益。
 
-**全自动**：由 GitHub Actions 每个交易日 15:35（北京时间）自动运行预测+验证，
-并把结果提交回仓库；Render 页面直接读取结果，无需你手动操作。
+**全自动**：GitHub Actions 每周五 15:35（北京时间）自动选股并验证上周结果，
+提交回仓库；Render 页面自动更新，无需手动操作。
 
-## 预测原理
+## 为什么每周选股比每天预测好？
 
-基于指数的日K技术指标综合打分：
+| 维度 | 每天预测 | 每周选股（本方案） |
+| --- | --- | --- |
+| 趋势噪声 | 日线波动大，容易假突破 | 周线过滤噪声，趋势更可靠 |
+| 交易成本 | 频繁调仓，手续费/滑点高 | 一周一次，成本低 |
+| 止损空间 | 日级止损（-5%）易被洗出 | 周级止损（-8%）更合理 |
+| 精力 | 每天盯盘 | 周末看一眼即可 |
+| 验证周期 | 次日验证，样本噪声大 | 一周验证，统计更稳 |
 
-- **MACD**：金叉/死叉、红绿柱变化
-- **均线**：是否站上 5 / 10 / 20 日线
-- **RSI**：超买（>70）/ 超卖（<30）
-- **布林带**：位置是否接近上/下轨
+## 选股策略
 
-综合得分 ≥2 判为「看涨」、≤-2 判为「看跌」，其余为「震荡」（震荡不下注、不计入命中率）。
+综合评分（满分约 12），**评分 ≥5 且预期收益 ≥8%** 才入选：
+
+- **周 MACD**：金叉 +3，死叉 -2；红柱放大 +1
+- **周均线**：多头排列（MA5>MA10>MA20）+3，空头 -2；站上 20 周线 +1
+- **周 RSI**：40-70 健康区间 +2，超买 -1，超卖 +1
+- **日线配合**：站上 20 日线 +1，日 MACD 多头 +1
+- **周量能**：本周量 > 5 周均量 +1
+
+**仓位管理**：
+- 入场价：周 MA5（不高于现价 *0.99）
+- 止损：入场价 -8%
+- 目标：周布林上轨 / 前高 *1.02（上限入场价 *1.30）
+- 持仓：不超过 5 个交易日，到期未止盈止损则按收盘价结算
 
 ## 文件说明
 
 | 文件 | 说明 |
 | --- | --- |
-| `market.py` | 大盘数据抓取、方向预测、次日验证、统计 |
-| `app.py` | Flask 网页应用（读取 `data/market.json`） |
+| `weekly.py` | 周线数据抓取、综合评分选股、持仓验证、统计 |
+| `app.py` | Flask 网页应用（读取 `data/weekly.json`） |
 | `templates/index.html` | 网页模板 |
-| `run_daily.py` | 每日任务入口（预测+验证+落盘），供 GitHub Actions 调用 |
-| `.github/workflows/daily.yml` | 每交易日自动运行并提交结果 |
-| `data/market.json` | 预测与验证数据（由 Actions 每日更新并提交） |
-| `stock_predict.py` | 提供技术指标计算函数 |
+| `.github/workflows/weekly.yml` | 每周五自动选股并提交 |
+| `data/weekly.json` | 选股与验证数据（由 Actions 每周更新） |
+| `stock_predict.py` | 提供技术指标计算函数（RSI/MACD/MA/布林带） |
 | `render.yaml` / `requirements.txt` | Render 部署配置与依赖 |
 
 ## 本地运行
 
 ```bash
 pip install -r requirements.txt
-python run_daily.py     # 生成/更新 data/market.json
-python app.py           # 启动网页 http://localhost:5000
+python -c "import weekly; print(weekly.run_weekly())"   # 生成 data/weekly.json
+python app.py                                            # 启动网页 http://localhost:5000
 ```
-
-网页按钮（立即预测 / 验证历史）仅用于手动刷新，日常无需点击。
 
 ## 一、上传到 GitHub
 
-在项目目录执行（仓库地址替换为你的）：
+（当前分支为 `weekly`，推送后在 GitHub 切换到该分支查看）
 
 ```bash
-git init
-git add app.py market.py run_daily.py stock_predict.py templates/index.html \
-        .github/workflows/daily.yml requirements.txt render.yaml .gitignore README.md data/market.json
-git commit -m "feat: 沪深大盘次日预测与验证"
-git branch -M main
-git remote add origin https://github.com/<用户名>/<仓库名>.git
-git push -u origin main
+git push -u origin weekly
 ```
 
-推送后：仓库 **Actions** 页会出现 `daily-market` 工作流，可按 **Run workflow** 先手动跑一次；
-之后每个交易日会自动更新。
-
-> 若工作流需要推送权限：仓库 **Settings → Actions → General → Workflow permissions**
-> 选择 **Read and write permissions** 并保存。
+推送后到仓库 **Settings → Actions → General → Workflow permissions**
+选 **Read and write permissions** 保存。
+然后 **Actions** 页选 `weekly-pick` → **Run workflow** 手动跑一次确认。
 
 ## 二、部署到 Render
 
 1. [Render Dashboard](https://dashboard.render.com/) → **New → Blueprint**。
-2. 连接该 GitHub 仓库，Render 自动读取根目录 `render.yaml`。
-3. 点击 **Deploy Blueprint**，完成后访问 `https://<name>.onrender.com`。
-
-手动配置等价方式：
-
-- Build Command：`pip install -r requirements.txt`
-- Start Command：`gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`
-
-Render 开启了自动部署：Actions 每次提交 `data/market.json` 后，页面会自动更新为最新数据。
-
-## 接口
-
-```
-GET /                 # 网页
-GET /api/data         # 当前预测/验证/统计数据
-GET /api/run?mode=all # 手动触发预测+验证（网页按钮用）
-GET /healthz          # 健康检查
-```
+2. 连接 `luckyfafa/stockcn` 仓库，**分支选 `weekly`**，Render 读取 `render.yaml`。
+3. Deploy 后访问 `https://weekly-stock-pick.onrender.com`。
 
 ## 风险提示
 
-数据来自东方财富公开接口，仅供研究学习。本页结论由公开行情与技术指标自动生成，
+数据来自东方财富公开接口，仅供研究学习。选股结果由公开行情与技术指标自动生成，
 **不构成任何投资建议**。投资有风险，入市需谨慎。

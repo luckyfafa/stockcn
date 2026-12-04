@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 
-# 运行期临时文件(保留 data/market.json 以便每日提交)
+# 运行期临时文件
 data/*.tmp
 
 # 环境
