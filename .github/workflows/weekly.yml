@@ -1,10 +1,11 @@
 name: weekly-pick
 
 # 每周五收盘后自动选股并验证上周结果，提交回仓库。
-# 北京时间周五 15:35 ≈ UTC 07:35。
+# 主时间：北京时间周五 15:35（UTC 07:35）；备用：北京时间周五 17:05（UTC 09:05）。
 on:
   schedule:
     - cron: '35 7 * * 5'
+    - cron: '5 9 * * 5'
   workflow_dispatch: {}   # 支持在 Actions 页面手动触发
 
 permissions:
@@ -17,6 +18,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -25,10 +27,44 @@ jobs:
           python-version: '3.11'
 
       - name: 安装依赖
+        timeout-minutes: 5
         run: pip install -r requirements.txt
 
       - name: 周选股 + 验证
-        run: python -c "import weekly; weekly.screen_weekly(force=True); weekly.verify_batches()"
+        timeout-minutes: 12
+        run: |
+          python - <<'PY'
+          import datetime
+          import json
+
+          import weekly
+
+          res = weekly.screen_weekly(force=True)
+          verified = weekly.verify_batches()
+          store = weekly._load()
+          print(f"screen={res} verified={verified}")
+
+          if res.get("count", 0) == 0:
+              raise SystemExit("选股结果为 0，疑似行情接口异常")
+
+          today = datetime.date.today()
+          due = []
+          for batch in store["batches"]:
+              try:
+                  batch_date = datetime.date.fromisoformat(batch["date"])
+              except ValueError:
+                  continue
+              if (today - batch_date).days >= 7:
+                  due += [p for p in batch["picks"] if not p.get("exit_reason")]
+
+          if verified == 0 and due:
+              probe = weekly.get_stock_history(due[0]["code"])
+              if probe is None or len(probe) == 0:
+                  raise SystemExit("验证零处理且行情接口不可用")
+              print(f"probe={due[0]['code']} latest={probe['日期'].iloc[-1]} due={len(due)}")
+
+          print("stats=", json.dumps(weekly.compute_stats(store["batches"]), ensure_ascii=False))
+          PY
 
       - name: 提交更新
         run: |
