@@ -52,9 +52,9 @@
             "日MACD多头",
             "周放量 1.0倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": "未入场",
+          "exit_date": "2026-12-09",
+          "exit_price": 76.37,
+          "exit_reason": "止盈(未成交)",
           "realized_ret_pct": null
         },
         {
@@ -77,9 +77,9 @@
             "日站上20日线",
             "日MACD多头"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": "未入场",
+          "exit_date": "2026-12-07",
+          "exit_price": 48.53,
+          "exit_reason": "止盈(未成交)",
           "realized_ret_pct": null
         },
         {
@@ -151,9 +151,9 @@
             "日MACD多头",
             "周放量 1.1倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": "未入场",
+          "exit_date": "2026-12-07",
+          "exit_price": 150.45,
+          "exit_reason": "止盈(未成交)",
           "realized_ret_pct": null
         },
         {
@@ -226,9 +226,9 @@
             "日MACD多头",
             "周放量 1.6倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": "未入场",
+          "exit_date": "2026-12-08",
+          "exit_price": 23.06,
+          "exit_reason": "止盈(未成交)",
           "realized_ret_pct": null
         },
         {

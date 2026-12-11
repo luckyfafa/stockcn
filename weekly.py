@@ -269,7 +269,11 @@ def screen_weekly(force=False):
 
 # ---------------- 验证 ----------------
 def verify_batches():
-    """验证所有未验证批次：取入场后 5 个交易日的真实行情判定止盈/止损/到期。"""
+    """验证所有未验证批次：取入场后 5 个交易日的真实行情判定止盈/止损/到期。
+
+    窗口内盘中最高价触及目标价即达标；若当时尚未成交，记为「止盈(未成交)」。
+    窗口未走满 5 个交易日时不下终局结论，留待下次重判。
+    """
     store = _load()
     verified = 0
     for batch in store["batches"]:
@@ -303,10 +307,19 @@ def verify_batches():
                         p["exit_price"] = target
                         p["exit_reason"] = "止盈"
                         break
+                elif float(bar["最高"]) >= target:
+                    # 未成交但盘中已触及目标价：单独归类，不计入成交胜率
+                    p["exit_date"] = str(bar["日期"])
+                    p["exit_price"] = target
+                    p["exit_reason"] = "止盈(未成交)"
+                    break
 
             if not p.get("exit_reason"):
+                # 窗口未走满 5 个交易日，暂不落终局结论，留待下次重判
+                if len(after) < HOLD_DAYS:
+                    continue
                 if filled_idx is None:
-                    # 一周内未到入场价，未成交
+                    # 窗口内未到入场价，未成交
                     p["exit_reason"] = "未入场"
                 else:
                     last = after.iloc[min(HOLD_DAYS, len(after)) - 1]
@@ -314,7 +327,7 @@ def verify_batches():
                     p["exit_price"] = round(float(last["收盘"]), 2)
                     p["exit_reason"] = "持有到期"
 
-            if p["exit_reason"] not in ("未入场", None):
+            if p["exit_reason"] in ("止盈", "止损", "持有到期"):
                 p["realized_ret_pct"] = round((p["exit_price"] - entry) / entry * 100, 2)
             verified += 1
 
@@ -325,14 +338,23 @@ def verify_batches():
 # ---------------- 统计 ----------------
 def compute_stats(batches):
     all_picks = [p for b in batches for p in b["picks"]]
-    judged = [p for p in all_picks if p.get("exit_reason") and p["exit_reason"] != "未入场"]
-    realized = [p["realized_ret_pct"] for p in judged if p.get("realized_ret_pct") is not None]
-    wins = [p for p in judged if p["exit_reason"] == "止盈"]
+    traded = [p for p in all_picks if p.get("exit_reason") in ("止盈", "止损", "持有到期")]
+    untraded_hits = [p for p in all_picks if p.get("exit_reason") == "止盈(未成交)"]
+    untraded = [p for p in all_picks if p.get("exit_reason") == "未入场"]
+    finalized = traded + untraded_hits + untraded
+    realized = [p["realized_ret_pct"] for p in traded if p.get("realized_ret_pct") is not None]
+    wins = [p for p in traded if p["exit_reason"] == "止盈"]
+    reached = len(wins) + len(untraded_hits)
     return {
         "weeks": len(batches),
         "total_picks": len(all_picks),
-        "judged": len(judged),
-        "win_rate": round(len(wins) / len(judged) * 100, 1) if judged else 0,
+        "judged": len(traded),
+        "wins": len(wins),
+        "win_rate": round(len(wins) / len(traded) * 100, 1) if traded else 0,
+        "untraded_hits": len(untraded_hits),
+        "untraded": len(untraded),
+        "finalized": len(finalized),
+        "hit_rate_incl_untraded": round(reached / len(finalized) * 100, 1) if finalized else 0,
         "avg_realized": round(sum(realized) / len(realized), 2) if realized else 0,
         "best": round(max(realized), 2) if realized else 0,
         "worst": round(min(realized), 2) if realized else 0,

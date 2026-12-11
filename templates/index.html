@@ -102,8 +102,11 @@ function renderCards(s){
   const items = [
     ['累计周数', s.weeks ?? 0, ''],
     ['累计选股', s.total_picks ?? 0, ''],
-    ['已验证', s.judged ?? 0, ''],
-    ['止盈胜率', (s.win_rate ?? 0) + '%', (s.win_rate ?? 0) >= 50 ? 'up' : 'down'],
+    ['已成交验证', s.judged ?? 0, ''],
+    ['成交胜率', (s.win_rate ?? 0) + '%', (s.win_rate ?? 0) >= 50 ? 'up' : 'down'],
+    ['含未成交达标率', (s.hit_rate_incl_untraded ?? 0) + '%', (s.hit_rate_incl_untraded ?? 0) >= 50 ? 'up' : 'down'],
+    ['未成交触及', s.untraded_hits ?? 0, ''],
+    ['未入场', s.untraded ?? 0, ''],
     ['平均实现收益', pct(s.avg_realized ?? 0), cls(s.avg_realized ?? 0)],
     ['最佳', pct(s.best ?? 0), 'up'],
     ['最差', pct(s.worst ?? 0), 'down'],
@@ -137,6 +140,7 @@ function renderHist(batches){
   batches.forEach(b => (b.picks||[]).forEach(p => {
     if(!p.exit_reason) return;
     const res = p.exit_reason === '止盈' ? '<span class="tag ok">止盈</span>'
+      : p.exit_reason === '止盈(未成交)' ? '<span class="tag flat">止盈(未成交)</span>'
       : p.exit_reason === '止损' ? '<span class="tag bad">止损</span>'
       : p.exit_reason === '未入场' ? '<span class="tag">未入场</span>'
       : '<span class="tag flat">持有到期</span>';
