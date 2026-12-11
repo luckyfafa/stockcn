@@ -3,7 +3,7 @@
     {
       "week": "2026-W50",
       "date": "2026-12-11",
-      "generated_at": "2026-12-11 14:09:30",
+      "generated_at": "2026-12-11 14:16:24",
       "picks": [
         {
           "code": "601886",
@@ -284,7 +284,7 @@
           ],
           "exit_date": null,
           "exit_price": null,
-          "exit_reason": null,
+          "exit_reason": "未入场",
           "realized_ret_pct": null
         },
         {
@@ -308,9 +308,9 @@
             "日MACD多头",
             "周放量 1.0倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
+          "exit_date": "2026-12-09",
+          "exit_price": 76.37,
+          "exit_reason": "止盈(未成交)",
           "realized_ret_pct": null
         },
         {
@@ -333,9 +333,9 @@
             "日站上20日线",
             "日MACD多头"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
+          "exit_date": "2026-12-07",
+          "exit_price": 48.53,
+          "exit_reason": "止盈(未成交)",
           "realized_ret_pct": null
         },
         {
@@ -358,10 +358,10 @@
             "日站上20日线",
             "周放量 1.1倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null
+          "exit_date": "2026-12-08",
+          "exit_price": 9.87,
+          "exit_reason": "止盈",
+          "realized_ret_pct": 12.16
         },
         {
           "code": "002956",
@@ -382,10 +382,10 @@
             "周RSI健康 60",
             "日站上20日线"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null
+          "exit_date": "2026-12-11",
+          "exit_price": 22.23,
+          "exit_reason": "持有到期",
+          "realized_ret_pct": 15.9
         },
         {
           "code": "600809",
@@ -407,9 +407,9 @@
             "日MACD多头",
             "周放量 1.1倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
+          "exit_date": "2026-12-07",
+          "exit_price": 150.45,
+          "exit_reason": "止盈(未成交)",
           "realized_ret_pct": null
         },
         {
@@ -432,10 +432,10 @@
             "日MACD多头",
             "周放量 2.1倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null
+          "exit_date": "2026-12-08",
+          "exit_price": 57.65,
+          "exit_reason": "止损",
+          "realized_ret_pct": -8.0
         },
         {
           "code": "688047",
@@ -457,10 +457,10 @@
             "日MACD多头",
             "周放量 1.7倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null
+          "exit_date": "2026-12-11",
+          "exit_price": 88.49,
+          "exit_reason": "止损",
+          "realized_ret_pct": -8.0
         },
         {
           "code": "600570",
@@ -482,9 +482,9 @@
             "日MACD多头",
             "周放量 1.6倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
+          "exit_date": "2026-12-08",
+          "exit_price": 23.06,
+          "exit_reason": "止盈(未成交)",
           "realized_ret_pct": null
         },
         {
@@ -508,10 +508,10 @@
             "日MACD多头",
             "周放量 2.0倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null
+          "exit_date": "2026-12-11",
+          "exit_price": 4.29,
+          "exit_reason": "持有到期",
+          "realized_ret_pct": 0.47
         }
       ]
     }
