@@ -69,6 +69,17 @@ def api_run():
     mode = request.args.get("mode", "all")
     force = request.args.get("force", "0") == "1"
 
+    # 默认选股不覆盖已有批次；需要重选时必须显式带 force=1
+    if mode == "screen" and not force and not STATE["running"]:
+        batches = weekly._load().get("batches", [])
+        batch = max(batches, key=lambda b: b["week"]) if batches else None
+        if batch:
+            msg = (f"已有批次 {batch['week']}（{batch['date']}，{len(batch['picks'])} 只），"
+                   f"未重新选股；如需重选请点「强制重选」")
+            _set_message(msg)
+            return jsonify({"started": False, "skipped": True, "week": batch["week"],
+                            "message": msg, "status": STATE})
+
     def job():
         if mode == "screen":
             r = weekly.screen_weekly(force=force)

@@ -61,6 +61,7 @@
     </div>
     <div class="btns">
       <button id="btnScreen">立即选股</button>
+      <button id="btnScreenForce" class="ghost">强制重选</button>
       <button id="btnVerify" class="ghost">验证历史</button>
       <button id="btnRefresh" class="ghost">刷新</button>
     </div>
@@ -160,7 +161,7 @@ function renderHist(batches){
 }
 
 function setBusy(busy){
-  ['btnScreen','btnVerify','btnRefresh'].forEach(id => $(id).disabled = busy);
+  ['btnScreen','btnScreenForce','btnVerify','btnRefresh'].forEach(id => $(id).disabled = busy);
   $('dot').className = 'dot' + (busy ? ' busy' : '');
 }
 
@@ -179,15 +180,28 @@ async function load(){
   }catch(e){ $('statusTxt').textContent = '加载失败: ' + e; }
 }
 
-async function run(mode){
+async function run(mode, force){
   setBusy(true);
-  $('statusTxt').textContent = '已提交，处理中（周线分析约需 1-2 分钟）...';
-  await fetch('/api/run?mode=' + mode, {method:'POST'});
+  $('statusTxt').textContent = force
+    ? '已提加强制重选，处理中（周线分析约需 1-2 分钟）...'
+    : '已提交，处理中（周线分析约需 1-2 分钟）...';
+  const resp = await fetch('/api/run?mode=' + mode + (force ? '&force=1' : ''), {method:'POST'});
+  let d = {};
+  try{ d = await resp.json(); }catch(e){}
+  if(d && d.skipped){
+    setBusy(false);
+    $('statusTxt').textContent = d.message || '本周已有批次，未重新选股';
+    load();
+    return;
+  }
   if(!polling) polling = setInterval(load, 3000);
   load();
 }
 
 $('btnScreen').onclick = () => run('screen');
+$('btnScreenForce').onclick = () => {
+  if(confirm('强制重选会重新拉取行情并替换本周已有批次（含 10 只标的），确定继续？')) run('screen', true);
+};
 $('btnVerify').onclick = () => run('verify');
 $('btnRefresh').onclick = () => load();
 load();
