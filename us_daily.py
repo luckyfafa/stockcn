@@ -32,7 +32,7 @@ MIN_SCORE = 10
 PRICE_BUCKETS = [("<$50", 0, 50), ("$50-$100", 50, 100),
                  ("$100-$200", 100, 200), (">$200", 200, 10 ** 9)]
 
-# 观察池：成交活跃、覆盖各价位档的美股（东财 secid 前缀 105=纳斯达克 / 106=纽交所 / 107=美交所）
+# 观察池：成交活跃、覆盖各价位档的美股
 UNIVERSE = [
     "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "AMD", "NFLX",
     "CRM", "ORCL", "ADBE", "CSCO", "QCOM", "MU", "INTC", "TXN", "AMAT", "LRCX",
@@ -47,10 +47,122 @@ UNIVERSE = [
     "KO", "PEP", "MCD", "SBUX", "NKE", "DIS", "WMT", "COST", "TGT", "HD",
 ]
 
+# 取数保护：单请求超时、总时限、连续失败阈值
+REQUEST_TIMEOUT = 8
+TOTAL_DEADLINE = 300        # 秒；超过则用已取到的数据出结果或直接失败
+MAX_CONSECUTIVE_FAIL = 8
+
 _session = curl_requests.Session(impersonate="chrome")
+_COLS = ["日期", "开盘", "收盘", "最高", "最低", "成交量"]
 
 
-# ---------------- 取数 ----------------
+def _norm(df):
+    for c in ("开盘", "收盘", "最高", "最低", "成交量"):
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    df = df.dropna(subset=["收盘", "最高", "最低"])
+    df["日期"] = df["日期"].astype(str).str[:10]
+    return df[_COLS].reset_index(drop=True)
+
+
+# ---------------- 取数源 ----------------
+def _from_eastmoney(ticker, cache):
+    url = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
+    prefixes = [cache.get(ticker)] if cache.get(ticker) else ["105", "106", "107"]
+    err = None
+    for pref in prefixes:
+        params = {
+            "secid": f"{pref}.{ticker}",
+            "fields1": "f1,f2,f3,f4,f5,f6",
+            "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
+            "klt": 101, "fqt": 1,
+            "beg": (datetime.now().replace(year=datetime.now().year - 1)).strftime("%Y%m%d"),
+            "end": datetime.now().strftime("%Y%m%d"),
+        }
+        try:
+            data = _session.get(url, params=params, timeout=REQUEST_TIMEOUT).json().get("data") or {}
+            klines = data.get("klines") or []
+            if not klines:
+                continue
+            cache[ticker] = pref
+            raw = pd.DataFrame([x.split(",") for x in klines],
+                               columns=["日期", "开盘", "收盘", "最高", "最低", "成交量"])
+            return _norm(raw)
+        except Exception as e:
+            err = e
+    if err is not None:
+        raise err
+    return None
+
+
+def _from_stooq(ticker):
+    url = f"https://stooq.com/q/d/l/?s={ticker.lower()}.us&i=d"
+    txt = _session.get(url, timeout=REQUEST_TIMEOUT).text
+    if not txt.startswith("Date,"):
+        return None
+    from io import StringIO
+    raw = pd.read_csv(StringIO(txt))
+    raw = raw.rename(columns={"Date": "日期", "Open": "开盘", "Close": "收盘",
+                              "High": "最高", "Low": "最低", "Volume": "成交量"})
+    return _norm(raw)
+
+
+def _from_yahoo(ticker):
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           "?range=1y&interval=1d")
+    data = _session.get(url, timeout=REQUEST_TIMEOUT).json()["chart"]["result"][0]
+    ts = data["timestamp"]
+    q = data["indicators"]["quote"][0]
+    raw = pd.DataFrame({"日期": [datetime.utcfromtimestamp(t).strftime("%Y-%m-%d") for t in ts],
+                        "开盘": q["open"], "收盘": q["close"], "最高": q["high"],
+                        "最低": q["low"], "成交量": q["volume"]})
+    return _norm(raw)
+
+
+SOURCES = {"eastmoney": _from_eastmoney, "stooq": _from_stooq, "yahoo": _from_yahoo}
+
+
+def pick_source(cache):
+    """用一个标的探测可用数据源，避免 100 多只全量重试。"""
+    for name in ("eastmoney", "stooq", "yahoo"):
+        fn = SOURCES[name]
+        try:
+            df = fn("AAPL", cache) if name == "eastmoney" else fn("AAPL")
+            if df is not None and len(df) >= 20:
+                print(f"数据源: {name}")
+                return name
+        except Exception as e:
+            print(f"数据源 {name} 不可用: {str(e)[:60]}")
+    return None
+
+
+def fetch_all(cache):
+    name = pick_source(cache)
+    if name is None:
+        raise SystemExit("三个行情源（东方财富/stooq/yahoo）均不可用，本次不产出预测")
+    fn = SOURCES[name]
+    bars, fails, t0 = {}, 0, time.time()
+    for i, tk in enumerate(UNIVERSE, 1):
+        if time.time() - t0 > TOTAL_DEADLINE:
+            print(f"  ! 超过总时限 {TOTAL_DEADLINE}s，用已取到的 {len(bars)} 只继续")
+            break
+        try:
+            df = fn(tk, cache) if name == "eastmoney" else fn(tk)
+        except Exception:
+            df = None
+        if df is not None and len(df) >= 20:
+            bars[tk] = df
+            fails = 0
+        else:
+            fails += 1
+            if fails >= MAX_CONSECUTIVE_FAIL:
+                print(f"  ! 连续 {fails} 只取数失败，判定接口不可用，提前结束")
+                break
+        if i % 20 == 0:
+            print(f"  取数 {i}/{len(UNIVERSE)}，成功 {len(bars)}")
+        time.sleep(0.1)
+    return bars
+
+
 def _load_cache():
     if os.path.exists(SECID_CACHE):
         try:
@@ -62,41 +174,11 @@ def _load_cache():
 
 
 def _save_cache(cache):
+    if not cache:
+        return
     os.makedirs(DATA_DIR, exist_ok=True)
     with open(SECID_CACHE, "w", encoding="utf-8") as f:
         json.dump(cache, f, ensure_ascii=False, indent=2, sort_keys=True)
-
-
-def fetch_daily(ticker, cache, days=180):
-    """取单只美股日K；自动探测 105/106/107 市场前缀并缓存。"""
-    url = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
-    prefixes = [cache.get(ticker)] if cache.get(ticker) else ["105", "106", "107"]
-    for pref in prefixes:
-        params = {
-            "secid": f"{pref}.{ticker}",
-            "fields1": "f1,f2,f3,f4,f5,f6",
-            "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
-            "klt": 101, "fqt": 1,
-            "beg": (datetime.now().replace(year=datetime.now().year - 1)).strftime("%Y%m%d"),
-            "end": datetime.now().strftime("%Y%m%d"),
-        }
-        for attempt in range(3):
-            try:
-                r = _session.get(url, params=params, timeout=20)
-                data = r.json().get("data") or {}
-                klines = data.get("klines") or []
-                if not klines:
-                    break
-                cache[ticker] = pref
-                df = pd.DataFrame([x.split(",") for x in klines],
-                                  columns=["日期", "开盘", "收盘", "最高", "最低", "成交量",
-                                           "成交额", "振幅", "涨跌幅", "涨跌额", "换手率"])
-                for c in ["开盘", "收盘", "最高", "最低", "成交量"]:
-                    df[c] = df[c].astype(float)
-                return df
-            except Exception:
-                time.sleep(0.8 * (attempt + 1))
-    return None
 
 
 # ---------------- 技术指标（与 stock_predict_us.py 一致） ----------------
@@ -243,22 +325,14 @@ def evaluate(data, current_price):
 
 # ---------------- 主流程 ----------------
 def main():
-    print(f"美股次日看涨预测（东方财富行情）  {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    print(f"美股次日看涨预测  {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     cache = _load_cache()
-    bars, asofs = {}, []
-    for i, tk in enumerate(UNIVERSE, 1):
-        df = fetch_daily(tk, cache)
-        if df is not None and len(df) >= 20:
-            bars[tk] = df
-            asofs.append(df["日期"].iloc[-1])
-        if i % 20 == 0:
-            print(f"  取数 {i}/{len(UNIVERSE)} ...")
-        time.sleep(0.15)
+    bars = fetch_all(cache)
     _save_cache(cache)
-    if not bars:
-        raise SystemExit("美股行情全部获取失败（接口不可用或被限频），本次不产出预测")
+    if len(bars) < 10:
+        raise SystemExit(f"美股行情只取到 {len(bars)} 只，不足以筛选，本次不产出预测")
 
-    asof = pd.Series(asofs).mode().iloc[0]
+    asof = pd.Series([df["日期"].iloc[-1] for df in bars.values()]).mode().iloc[0]
     rows = []
     for tk, df in bars.items():
         last = df.iloc[-1]
@@ -269,6 +343,8 @@ def main():
     snap = snap[(snap["price"] >= MIN_PRICE) & (snap["chg"] > 0)]
     gainers = snap.sort_values("chg", ascending=False).head(TOP_GAINERS)
     print(f"基准交易日 {asof}；上涨且价格≥${MIN_PRICE} 的标的 {len(gainers)} 只")
+    if gainers.empty:
+        raise SystemExit("当日没有上涨标的，不覆盖已有预测文件")
 
     calc = {}
     for _, row in gainers.iterrows():
@@ -308,7 +384,7 @@ def main():
     payload = {
         "date": asof,
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "source": "eastmoney",
+        "source": len(bars) and "auto",
         "params": {"min_price": MIN_PRICE, "top_gainers": TOP_GAINERS,
                    "candidates_per_bucket": CANDIDATES_PER_BUCKET,
                    "top_per_bucket": TOP_PER_BUCKET, "min_score": MIN_SCORE},

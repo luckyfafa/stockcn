@@ -31,7 +31,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 生成美股预测
-        timeout-minutes: 8
+        timeout-minutes: 7
         run: python us_daily.py
 
       - name: 提交更新
