@@ -1,6 +1,88 @@
 {
   "batches": [
     {
+      "week": "2026-W52",
+      "date": "2026-12-21",
+      "generated_at": "2026-12-21 16:06:53",
+      "picks": [
+        {
+          "code": "605011",
+          "name": "杭州热电",
+          "price": 17.92,
+          "chg_pct": -4.07,
+          "turnover": 6.61,
+          "score": 8,
+          "entry": 16.67,
+          "target": 19.17,
+          "stop": 15.34,
+          "expected_return": 15.0,
+          "dev_ma20": 6.7,
+          "reasons": [
+            "周MACD金叉",
+            "周MACD红柱放大",
+            "周RSI健康 49",
+            "日站上20日线",
+            "日MACD多头"
+          ],
+          "exit_date": null,
+          "exit_price": null,
+          "exit_reason": null,
+          "realized_ret_pct": null,
+          "target_touched": null
+        },
+        {
+          "code": "600793",
+          "name": "宜宾纸业",
+          "price": 15.0,
+          "chg_pct": -4.28,
+          "turnover": 8.1,
+          "score": 8,
+          "entry": 14.1,
+          "target": 16.05,
+          "stop": 12.97,
+          "expected_return": 13.83,
+          "dev_ma20": 1.42,
+          "reasons": [
+            "周MACD金叉",
+            "周MACD红柱放大",
+            "周RSI健康 40",
+            "日站上20日线",
+            "日MACD多头"
+          ],
+          "exit_date": null,
+          "exit_price": null,
+          "exit_reason": null,
+          "realized_ret_pct": null,
+          "target_touched": null
+        },
+        {
+          "code": "688720",
+          "name": "艾森股份",
+          "price": 56.98,
+          "chg_pct": -4.3,
+          "turnover": 5.09,
+          "score": 8,
+          "entry": 54.79,
+          "target": 60.97,
+          "stop": 50.41,
+          "expected_return": 11.28,
+          "dev_ma20": 1.89,
+          "reasons": [
+            "周MACD金叉",
+            "周MACD红柱放大",
+            "周RSI健康 41",
+            "日站上20日线",
+            "日MACD多头"
+          ],
+          "exit_date": null,
+          "exit_price": null,
+          "exit_reason": null,
+          "realized_ret_pct": null,
+          "target_touched": null
+        }
+      ]
+    },
+    {
       "week": "2026-W51",
       "date": "2026-12-18",
       "generated_at": "2026-12-18 15:38:00",
