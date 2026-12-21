@@ -1,0 +1,48 @@
+name: us-daily
+
+# 每个交易日美股收盘后自动生成次日看涨预测，把 predictions/us_<日期>.json 提交回仓库。
+# 页面（Render）只读仓库里的文件，不在运行时访问行情接口。
+# 美东收盘 16:00 = 21:00 UTC（冬令时）/ 20:00 UTC（夏令时），22:30 UTC 可在两者之后运行。
+on:
+  schedule:
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: us-daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        timeout-minutes: 5
+        run: pip install -r requirements.txt
+
+      - name: 生成美股预测
+        timeout-minutes: 8
+        run: python us_daily.py
+
+      - name: 提交更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add predictions
+          if [ -f data/us_secid.json ]; then git add data/us_secid.json; fi
+          if git diff --cached --quiet; then
+            echo "无数据变化，跳过提交"
+          else
+            git commit -m "chore: 美股次日预测 $(date -u +%F)"
+            git push
+          fi

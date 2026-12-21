@@ -44,8 +44,12 @@ jobs:
           store = weekly._load()
           print(f"screen={res} verified={verified}")
 
+          if res.get("skipped"):
+              raise SystemExit("选股被跳过，疑似异常")
+          if res.get("candidates", 0) == 0:
+              raise SystemExit("候选池为空，疑似行情接口异常")
           if res.get("count", 0) == 0:
-              raise SystemExit("选股结果为 0，疑似行情接口异常")
+              print("本周没有达到评分门槛的标的（新规则允许为空，不视为失败）")
 
           today = datetime.date.today()
           due = []

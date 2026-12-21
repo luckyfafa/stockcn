@@ -6,6 +6,9 @@
 - 数据: 由 GitHub Actions 每周自动更新并提交，网页直接读取 data/weekly.json
 """
 import os
+import glob
+import json
+import re
 import threading
 from datetime import datetime
 
@@ -15,8 +18,41 @@ import weekly
 
 app = Flask(__name__)
 
+PRED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "predictions")
+_US_RE = re.compile(r"us_(\d{4}-\d{2}-\d{2})\.json$")
+
 _state_lock = threading.Lock()
 STATE = {"running": False, "mode": "", "message": "空闲", "started": "", "finished": ""}
+
+
+def _load_us_prediction(limit_days=5):
+    """读取 predictions/us_<日期>.json（由定时任务或本地脚本产出，页面只读）。"""
+    if not os.path.isdir(PRED_DIR):
+        return None
+    items = []
+    for fp in glob.glob(os.path.join(PRED_DIR, "us_*.json")):
+        m = _US_RE.search(os.path.basename(fp))
+        if not m:
+            continue
+        items.append((m.group(1), fp))
+    if not items:
+        return None
+    items.sort(reverse=True)
+    latest = None
+    history = []
+    for date_str, fp in items[:limit_days]:
+        try:
+            with open(fp, "r", encoding="utf-8") as f:
+                payload = json.load(f)
+        except Exception:
+            continue
+        payload["asof"] = payload.get("date", date_str)
+        if latest is None:
+            latest = payload
+        history.append({"asof": payload["asof"], "generated_at": payload.get("generated_at"),
+                        "count": len(payload.get("picks") or [])})
+    return {"latest": latest, "history": history}
+
 
 
 def _set_message(msg):
@@ -61,6 +97,7 @@ def api_data():
         "latest": latest,
         "batches": batches[:12],
         "stats": weekly.compute_stats(store.get("batches", [])),
+        "us": _load_us_prediction(),
     })
 
 
