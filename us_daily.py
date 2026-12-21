@@ -160,7 +160,7 @@ def fetch_all(cache):
         if i % 20 == 0:
             print(f"  取数 {i}/{len(UNIVERSE)}，成功 {len(bars)}")
         time.sleep(0.1)
-    return bars
+    return bars, name
 
 
 def _load_cache():
@@ -327,7 +327,7 @@ def evaluate(data, current_price):
 def main():
     print(f"美股次日看涨预测  {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     cache = _load_cache()
-    bars = fetch_all(cache)
+    bars, source = fetch_all(cache)
     _save_cache(cache)
     if len(bars) < 10:
         raise SystemExit(f"美股行情只取到 {len(bars)} 只，不足以筛选，本次不产出预测")
@@ -384,7 +384,8 @@ def main():
     payload = {
         "date": asof,
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "source": len(bars) and "auto",
+        "source": source,
+        "tickers_ok": len(bars),
         "params": {"min_price": MIN_PRICE, "top_gainers": TOP_GAINERS,
                    "candidates_per_bucket": CANDIDATES_PER_BUCKET,
                    "top_per_bucket": TOP_PER_BUCKET, "min_score": MIN_SCORE},
