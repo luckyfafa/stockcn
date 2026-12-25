@@ -2,27 +2,54 @@
   "batches": [
     {
       "week": "2026-W52",
-      "date": "2026-12-21",
-      "generated_at": "2026-12-21 16:06:53",
+      "date": "2026-12-25",
+      "generated_at": "2026-12-25 16:18:11",
       "picks": [
         {
-          "code": "605011",
-          "name": "杭州热电",
-          "price": 17.92,
-          "chg_pct": -4.07,
-          "turnover": 6.61,
-          "score": 8,
-          "entry": 16.67,
-          "target": 19.17,
-          "stop": 15.34,
-          "expected_return": 15.0,
-          "dev_ma20": 6.7,
+          "code": "603109",
+          "name": "神驰机电",
+          "price": 18.16,
+          "chg_pct": -9.02,
+          "turnover": 5.98,
+          "score": 9,
+          "entry": 16.89,
+          "target": 19.43,
+          "stop": 15.54,
+          "expected_return": 15.04,
+          "dev_ma20": 9.88,
+          "reasons": [
+            "周MACD金叉",
+            "周MACD红柱放大",
+            "周RSI健康 55",
+            "日站上20日线",
+            "日MACD多头",
+            "周放量 2.4倍"
+          ],
+          "exit_date": null,
+          "exit_price": null,
+          "exit_reason": null,
+          "realized_ret_pct": null,
+          "target_touched": null
+        },
+        {
+          "code": "600889",
+          "name": "*ST京化",
+          "price": 13.13,
+          "chg_pct": -8.88,
+          "turnover": 2.88,
+          "score": 9,
+          "entry": 12.3,
+          "target": 14.05,
+          "stop": 11.32,
+          "expected_return": 14.23,
+          "dev_ma20": 2.77,
           "reasons": [
             "周MACD金叉",
             "周MACD红柱放大",
             "周RSI健康 49",
             "日站上20日线",
-            "日MACD多头"
+            "日MACD多头",
+            "周放量 2.8倍"
           ],
           "exit_date": null,
           "exit_price": null,
@@ -31,48 +58,23 @@
           "target_touched": null
         },
         {
-          "code": "600793",
-          "name": "宜宾纸业",
-          "price": 15.0,
-          "chg_pct": -4.28,
-          "turnover": 8.1,
+          "code": "300115",
+          "name": "长盈精密",
+          "price": 26.48,
+          "chg_pct": -8.88,
+          "turnover": 5.4,
           "score": 8,
-          "entry": 14.1,
-          "target": 16.05,
-          "stop": 12.97,
-          "expected_return": 13.83,
-          "dev_ma20": 1.42,
+          "entry": 25.86,
+          "target": 28.33,
+          "stop": 23.79,
+          "expected_return": 9.55,
+          "dev_ma20": 6.02,
           "reasons": [
             "周MACD金叉",
             "周MACD红柱放大",
-            "周RSI健康 40",
-            "日站上20日线",
-            "日MACD多头"
-          ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null,
-          "target_touched": null
-        },
-        {
-          "code": "688720",
-          "name": "艾森股份",
-          "price": 56.98,
-          "chg_pct": -4.3,
-          "turnover": 5.09,
-          "score": 8,
-          "entry": 54.79,
-          "target": 60.97,
-          "stop": 50.41,
-          "expected_return": 11.28,
-          "dev_ma20": 1.89,
-          "reasons": [
-            "周MACD金叉",
-            "周MACD红柱放大",
-            "周RSI健康 41",
-            "日站上20日线",
-            "日MACD多头"
+            "周RSI健康 53",
+            "日MACD多头",
+            "周放量 1.4倍"
           ],
           "exit_date": null,
           "exit_price": null,
@@ -108,10 +110,10 @@
           ],
           "exit_date": null,
           "exit_price": null,
-          "exit_reason": null,
+          "exit_reason": "未成交",
           "realized_ret_pct": null,
-          "target_touched": null,
-          "note": null
+          "target_touched": false,
+          "note": "未成交；窗口内未触及目标价"
         },
         {
           "code": "301079",
@@ -131,12 +133,12 @@
             "日站上20日线",
             "日MACD多头"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null,
-          "target_touched": null,
-          "note": null
+          "exit_date": "2026-12-25",
+          "exit_price": 24.52,
+          "exit_reason": "持有到期",
+          "realized_ret_pct": -7.19,
+          "target_touched": false,
+          "note": ""
         },
         {
           "code": "301491",
@@ -159,12 +161,12 @@
             "日MACD多头",
             "周放量 2.4倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null,
-          "target_touched": null,
-          "note": null
+          "exit_date": "2026-12-25",
+          "exit_price": 32.83,
+          "exit_reason": "持有到期",
+          "realized_ret_pct": -2.32,
+          "target_touched": true,
+          "note": ""
         },
         {
           "code": "002139",
@@ -189,10 +191,10 @@
           ],
           "exit_date": null,
           "exit_price": null,
-          "exit_reason": null,
+          "exit_reason": "未成交",
           "realized_ret_pct": null,
-          "target_touched": null,
-          "note": null
+          "target_touched": true,
+          "note": "未成交；窗口内曾触及目标价"
         },
         {
           "code": "301449",
@@ -214,12 +216,12 @@
             "日MACD多头",
             "周放量 2.2倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null,
-          "target_touched": null,
-          "note": null
+          "exit_date": "2026-12-25",
+          "exit_price": 31.26,
+          "exit_reason": "持有到期",
+          "realized_ret_pct": -1.51,
+          "target_touched": false,
+          "note": ""
         },
         {
           "code": "300859",
@@ -241,12 +243,12 @@
             "日MACD多头",
             "周放量 3.4倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null,
+          "exit_date": "2026-12-25",
+          "exit_price": 20.05,
+          "exit_reason": "持有到期",
+          "realized_ret_pct": -7.09,
           "target_touched": false,
-          "note": null
+          "note": ""
         },
         {
           "code": "688435",
@@ -270,10 +272,10 @@
           ],
           "exit_date": null,
           "exit_price": null,
-          "exit_reason": null,
+          "exit_reason": "未成交",
           "realized_ret_pct": null,
-          "target_touched": false,
-          "note": null
+          "target_touched": true,
+          "note": "未成交；窗口内曾触及目标价"
         },
         {
           "code": "300730",
@@ -295,12 +297,12 @@
             "日MACD多头",
             "周放量 1.8倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null,
-          "target_touched": null,
-          "note": null
+          "exit_date": "2026-12-25",
+          "exit_price": 9.34,
+          "exit_reason": "持有到期",
+          "realized_ret_pct": -4.69,
+          "target_touched": false,
+          "note": ""
         },
         {
           "code": "002369",
@@ -322,12 +324,12 @@
             "日MACD多头",
             "周放量 1.7倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null,
+          "exit_date": "2026-12-24",
+          "exit_price": 4.62,
+          "exit_reason": "止损",
+          "realized_ret_pct": -7.97,
           "target_touched": false,
-          "note": null
+          "note": ""
         },
         {
           "code": "688789",
@@ -347,12 +349,12 @@
             "周RSI健康 52",
             "周放量 1.7倍"
           ],
-          "exit_date": null,
-          "exit_price": null,
-          "exit_reason": null,
-          "realized_ret_pct": null,
-          "target_touched": null,
-          "note": null
+          "exit_date": "2026-12-25",
+          "exit_price": 40.27,
+          "exit_reason": "持有到期",
+          "realized_ret_pct": -4.3,
+          "target_touched": false,
+          "note": ""
         }
       ]
     },
