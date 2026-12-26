@@ -19,6 +19,7 @@ import weekly
 app = Flask(__name__)
 
 PRED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "predictions")
+SENT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "sentiment")
 _US_RE = re.compile(r"us_(\d{4}-\d{2}-\d{2})\.json$")
 
 _state_lock = threading.Lock()
@@ -53,6 +54,28 @@ def _load_us_prediction(limit_days=5):
                         "count": len(payload.get("picks") or [])})
     return {"latest": latest, "history": history}
 
+
+
+def _load_sentiment(limit_days=7):
+    """读取 data/sentiment/<日期>.json（定时任务产出，仅展示，不参与选股）。"""
+    if not os.path.isdir(SENT_DIR):
+        return None
+    files = sorted(glob.glob(os.path.join(SENT_DIR, "*.json")), reverse=True)
+    latest = None
+    history = []
+    for fp in files[:limit_days]:
+        try:
+            with open(fp, "r", encoding="utf-8") as f:
+                payload = json.load(f)
+        except Exception:
+            continue
+        if latest is None:
+            latest = payload
+        history.append({"date": payload.get("date"), "n": len(payload.get("items") or []),
+                        "avg_chg_pct": (payload.get("summary") or {}).get("avg_chg_pct")})
+    if latest is None:
+        return None
+    return {"latest": latest, "history": history}
 
 
 def _set_message(msg):
@@ -98,6 +121,7 @@ def api_data():
         "batches": batches[:12],
         "stats": weekly.compute_stats(store.get("batches", [])),
         "us": _load_us_prediction(),
+        "sentiment": _load_sentiment(),
     })
 
 

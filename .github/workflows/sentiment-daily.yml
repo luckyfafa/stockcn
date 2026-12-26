@@ -1,0 +1,46 @@
+name: sentiment-daily
+
+# 每个交易日收盘后抓取东财个股人气榜前 50，落盘 data/sentiment/<日期>.json 并提交回仓库。
+# 仅供页面展示与后续研究，不进入选股/验证逻辑；页面只读，不在运行时访问行情接口。
+on:
+  schedule:
+    - cron: '10 9 * * 1-5'   # 17:10 北京时间，收盘后人气榜稳定
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sentiment-daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        timeout-minutes: 5
+        run: pip install -r requirements.txt
+
+      - name: 抓取舆情
+        timeout-minutes: 5
+        run: python sentiment_daily.py
+
+      - name: 提交更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sentiment
+          if git diff --cached --quiet; then
+            echo "无数据变化，跳过提交"
+          else
+            git commit -m "chore: 舆情热度 $(date -u +%F)"
+            git push
+          fi

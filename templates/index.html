@@ -99,6 +99,14 @@
   </table></div>
   <div class="hint" id="usHint"></div>
 
+  <h2>市场舆情热度 · 人气榜前 50 <span class="weektag" id="sentTag">-</span></h2>
+  <div class="hint" id="sentSummary"><span class="note">仅供参考，未进入选股与验证逻辑</span></div>
+  <div class="tblbox"><table>
+    <thead><tr><th>#</th><th>股票</th><th>代码</th><th>现价</th><th>当日涨幅</th><th>较上次排名</th><th>备注</th></tr></thead>
+    <tbody id="sentBody"><tr><td colspan="7" class="empty">暂无舆情数据</td></tr></tbody>
+  </table></div>
+  <div class="hint" id="sentHint"></div>
+
   <footer>
     选股规则（2026-12 改版，依据 286 周回放）：候选池＝当日跌幅居前的回调股（剔除 ST）；<b>周线未破位</b>（现价≥周 MA20）、
     周 RSI≤70、现价偏离周 MA20≤10%、<b>当日放量回调</b>（成交量≥前 5 日均量）为硬过滤；打分为周 MACD 方向/周 RSI 健康度/周量能/日线配合，≥7 分入选。<br>
@@ -215,6 +223,37 @@ function renderUS(us){
   $('usHint').textContent = `数据来源：仓库内 predictions/us_*.json（定时任务产出、页面只读）。最近批次：${hist}`;
 }
 
+function renderSent(s){
+  const latest = s && s.latest;
+  if(!latest || !(latest.items||[]).length){
+    $('sentBody').innerHTML = '<tr><td colspan="7" class="empty">暂无舆情数据（等待定时任务产出 data/sentiment/*.json）</td></tr>';
+    $('sentTag').textContent = '-';
+    $('sentSummary').innerHTML = '<span class="note">仅供参考，未进入选股与验证逻辑</span>';
+    $('sentHint').textContent = '';
+    return;
+  }
+  const su = latest.summary || {};
+  $('sentTag').textContent = latest.date || '-';
+  $('sentSummary').innerHTML =
+    `<span class="note">仅供参考，未进入选股与验证逻辑</span> · 上涨 ${su.up ?? '—'} / 下跌 ${su.down ?? '—'} 只`
+    + ` · 平均涨幅 ${pct(su.avg_chg_pct)} · 新上榜 ${su.new_entries ?? '—'} 只`
+    + (latest.generated_at ? ` · 生成于 ${latest.generated_at}` : '');
+  $('sentBody').innerHTML = latest.items.slice(0, 20).map(p => {
+    const d = p.rank_delta;
+    const arrow = (d === null || d === undefined) ? '<span class="tag gray">—</span>'
+      : (d > 0 ? `<span class="up">↑${d}</span>` : (d < 0 ? `<span class="down">↓${-d}</span>` : '<span class="tag gray">持平</span>'));
+    return `<tr>
+      <td>${p.rank}</td><td>${p.name || '—'}</td><td>${p.code}</td>
+      <td>${num(p.price)}</td><td class="${cls(p.chg_pct)}">${pct(p.chg_pct)}</td>
+      <td>${arrow}</td>
+      <td class="note">${p.is_new ? '新上榜' : ''}</td>
+    </tr>`;
+  }).join('');
+  const hist = (s.history||[]).map(h => `${h.date}(${h.n})`).join('、');
+  $('sentHint').textContent = `数据来源：${latest.source || '东方财富人气榜'}，定时任务每个交易日落盘 data/sentiment/<日期>.json，页面只读。`
+    + `最近落盘：${hist}。此区块只展示人气与涨跌分布，用于后续研究，不参与任何选股/验证计算。`;
+}
+
 function setBusy(busy){
   ['btnScreen','btnScreenForce','btnVerify','btnRefresh'].forEach(id => $(id).disabled = busy);
   $('dot').className = 'dot' + (busy ? ' busy' : '');
@@ -231,6 +270,7 @@ async function load(){
     renderPicks(d.latest);
     renderHist(d.batches || []);
     renderUS(d.us);
+    renderSent(d.sentiment);
     if(st.running && !polling){ polling = setInterval(load, 3000); }
     if(!st.running && polling){ clearInterval(polling); polling = null; }
   }catch(e){ $('statusTxt').textContent = '加载失败: ' + e; }
