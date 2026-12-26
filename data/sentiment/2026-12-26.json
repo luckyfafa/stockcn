@@ -1,15 +1,15 @@
 {
  "date": "2026-12-26",
- "generated_at": "2026-12-26 14:58",
+ "generated_at": "2026-12-26 07:06",
  "prev_date": null,
  "source": "东方财富个股人气榜（emappdata.eastmoney.com）",
  "note": "舆情热度仅供展示，未进入选股与验证逻辑",
  "summary": {
   "n": 50,
   "with_quote": 50,
-  "up": 40,
-  "down": 10,
-  "avg_chg_pct": 5.11,
+  "up": 41,
+  "down": 9,
+  "avg_chg_pct": 5.49,
   "new_entries": 0
  },
  "items": [
@@ -205,16 +205,6 @@
   },
   {
    "rank": 20,
-   "code": "300308",
-   "name": "中际旭创",
-   "price": 361.74,
-   "chg_pct": -4.2,
-   "rank_prev": null,
-   "rank_delta": null,
-   "is_new": false
-  },
-  {
-   "rank": 21,
    "code": "600868",
    "name": "梅雁吉祥",
    "price": 2.63,
@@ -224,7 +214,27 @@
    "is_new": false
   },
   {
+   "rank": 21,
+   "code": "300308",
+   "name": "中际旭创",
+   "price": 361.74,
+   "chg_pct": -4.2,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": false
+  },
+  {
    "rank": 22,
+   "code": "002882",
+   "name": "金龙羽",
+   "price": 21.02,
+   "chg_pct": 9.99,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": false
+  },
+  {
+   "rank": 23,
    "code": "000837",
    "name": "秦川机床",
    "price": 13.29,
@@ -234,21 +244,11 @@
    "is_new": false
   },
   {
-   "rank": 23,
+   "rank": 24,
    "code": "000158",
    "name": "常山北明",
    "price": 16.59,
    "chg_pct": -9.98,
-   "rank_prev": null,
-   "rank_delta": null,
-   "is_new": false
-  },
-  {
-   "rank": 24,
-   "code": "002882",
-   "name": "金龙羽",
-   "price": 21.02,
-   "chg_pct": 9.99,
    "rank_prev": null,
    "rank_delta": null,
    "is_new": false
@@ -435,16 +435,6 @@
   },
   {
    "rank": 43,
-   "code": "002642",
-   "name": "荣联科技",
-   "price": 11.82,
-   "chg_pct": -9.98,
-   "rank_prev": null,
-   "rank_delta": null,
-   "is_new": false
-  },
-  {
-   "rank": 44,
    "code": "300066",
    "name": "三川智慧",
    "price": 4.67,
@@ -454,11 +444,21 @@
    "is_new": false
   },
   {
-   "rank": 45,
+   "rank": 44,
    "code": "002012",
    "name": "凯恩股份",
    "price": 5.7,
    "chg_pct": 10.04,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": false
+  },
+  {
+   "rank": 45,
+   "code": "002642",
+   "name": "荣联科技",
+   "price": 11.82,
+   "chg_pct": -9.98,
    "rank_prev": null,
    "rank_delta": null,
    "is_new": false
@@ -485,16 +485,6 @@
   },
   {
    "rank": 48,
-   "code": "300369",
-   "name": "绿盟科技",
-   "price": 15.78,
-   "chg_pct": 4.57,
-   "rank_prev": null,
-   "rank_delta": null,
-   "is_new": false
-  },
-  {
-   "rank": 49,
    "code": "000573",
    "name": "粤宏远Ａ",
    "price": 7.2,
@@ -504,11 +494,21 @@
    "is_new": false
   },
   {
+   "rank": 49,
+   "code": "300369",
+   "name": "绿盟科技",
+   "price": 15.78,
+   "chg_pct": 4.57,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": false
+  },
+  {
    "rank": 50,
-   "code": "002724",
-   "name": "海洋王",
-   "price": 12.53,
-   "chg_pct": -9.6,
+   "code": "001326",
+   "name": "联域股份",
+   "price": 70.1,
+   "chg_pct": 9.74,
    "rank_prev": null,
    "rank_delta": null,
    "is_new": false
