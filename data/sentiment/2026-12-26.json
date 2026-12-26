@@ -1,15 +1,15 @@
 {
  "date": "2026-12-26",
- "generated_at": "2026-12-26 07:06",
+ "generated_at": "2026-12-26 15:08",
  "prev_date": null,
  "source": "东方财富个股人气榜（emappdata.eastmoney.com）",
  "note": "舆情热度仅供展示，未进入选股与验证逻辑",
  "summary": {
   "n": 50,
   "with_quote": 50,
-  "up": 41,
-  "down": 9,
-  "avg_chg_pct": 5.49,
+  "up": 40,
+  "down": 10,
+  "avg_chg_pct": 5.11,
   "new_entries": 0
  },
  "items": [
@@ -225,20 +225,20 @@
   },
   {
    "rank": 22,
-   "code": "002882",
-   "name": "金龙羽",
-   "price": 21.02,
-   "chg_pct": 9.99,
+   "code": "000837",
+   "name": "秦川机床",
+   "price": 13.29,
+   "chg_pct": 6.92,
    "rank_prev": null,
    "rank_delta": null,
    "is_new": false
   },
   {
    "rank": 23,
-   "code": "000837",
-   "name": "秦川机床",
-   "price": 13.29,
-   "chg_pct": 6.92,
+   "code": "002882",
+   "name": "金龙羽",
+   "price": 21.02,
+   "chg_pct": 9.99,
    "rank_prev": null,
    "rank_delta": null,
    "is_new": false
@@ -445,20 +445,20 @@
   },
   {
    "rank": 44,
-   "code": "002012",
-   "name": "凯恩股份",
-   "price": 5.7,
-   "chg_pct": 10.04,
+   "code": "002642",
+   "name": "荣联科技",
+   "price": 11.82,
+   "chg_pct": -9.98,
    "rank_prev": null,
    "rank_delta": null,
    "is_new": false
   },
   {
    "rank": 45,
-   "code": "002642",
-   "name": "荣联科技",
-   "price": 11.82,
-   "chg_pct": -9.98,
+   "code": "002012",
+   "name": "凯恩股份",
+   "price": 5.7,
+   "chg_pct": 10.04,
    "rank_prev": null,
    "rank_delta": null,
    "is_new": false
@@ -505,10 +505,10 @@
   },
   {
    "rank": 50,
-   "code": "001326",
-   "name": "联域股份",
-   "price": 70.1,
-   "chg_pct": 9.74,
+   "code": "002724",
+   "name": "海洋王",
+   "price": 12.53,
+   "chg_pct": -9.6,
    "rank_prev": null,
    "rank_delta": null,
    "is_new": false
