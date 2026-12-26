@@ -3,7 +3,9 @@
 
 策略（2026-12 改版，依据 286 周回放）：
 - 候选池：当日回调（跌幅居前）且周线未破位的票，而不是当日涨幅榜（追高在 5 日尺度上是负 alpha）
-- 硬过滤：周 RSI > 70 剔除；现价偏离周 MA20 > 10% 剔除；现价跌破周 MA20 剔除
+- 硬过滤：周 RSI > 70 剔除；现价偏离周 MA20 > 10% 剔除；现价跌破周 MA20 剔除；
+  **当日必须「放量回调」（成交量 ≥ 前 5 日均量）**——回放中这一条把每选股期望从 -0.148% 抬到 +0.096%（配对 t=3.0）
+- 票池剔除 ST / 退市整理股，与回测口径一致
 - 打分只保留有信息量的项：周 MACD 方向 / 周 RSI 健康度 / 周量能 / 日线配合
   （原「周均线多头排列 +3、站上 20 周线 +1、日 MACD 多头 +1」已删除：回放显示为减分项）
 - 目标价固定 +7%（原为周布林上轨/前高*1.02，上限现价*1.30，5 日内几乎不可达）
@@ -131,6 +133,8 @@ def get_pullback_candidates(limit=CANDIDATE_COUNT):
     df = df.rename(columns={"f12": "代码", "f13": "市场", "f14": "名称", "f2": "最新价",
                             "f3": "涨跌幅", "f5": "成交量", "f6": "成交额", "f8": "换手率"})
     df["代码"] = df["代码"].astype(str)
+    # 与回测票池保持一致：剔除 ST / 退市整理股（涨跌停 5%，规则口径不同）
+    df = df[~df["名称"].astype(str).str.contains("ST|退", na=False)]
     for c in ("最新价", "涨跌幅", "换手率"):
         df[c] = pd.to_numeric(df[c], errors="coerce")
     df = df[df["最新价"] > 0]
@@ -197,6 +201,19 @@ def analyze_pullback(symbol, current_price):
     if dmacd["macd"] is not None and dmacd["signal"] is not None and dmacd["macd"] > dmacd["signal"]:
         score += 1
         reasons.append("日MACD多头")
+
+    # 硬过滤 3：当日「放量回调」（成交量 ≥ 前 5 日均量）。
+    # 286 周回放：这一条把每选股期望从 -0.148% 抬到 +0.096%，周均 -0.283% → +0.097%（配对 t=3.0）；
+    # 换手率区间过滤经检验无贡献，故不加。
+    if len(dk) >= 6:
+        v_prev5 = dk["成交量"].iloc[-6:-1].mean()
+        v_today = dk["成交量"].iloc[-1]
+        if not v_prev5 or v_prev5 <= 0:
+            return None
+        vr = v_today / v_prev5
+        if vr < 1.0:
+            return None
+        reasons.append(f"放量回调 {vr:.1f}倍")
 
     # 4) 周量能：本周量 > 5周均量
     if len(wk) >= 6:
