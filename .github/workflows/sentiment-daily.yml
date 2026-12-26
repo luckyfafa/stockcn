@@ -18,6 +18,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      TZ: Asia/Shanghai   # 落盘时间与文件日期统一按北京时间
     steps:
       - uses: actions/checkout@v4
 
