@@ -1,0 +1,517 @@
+{
+ "date": "2027-01-01",
+ "generated_at": "2027-01-01 01:06",
+ "prev_date": "2026-12-31",
+ "source": "东方财富个股人气榜（emappdata.eastmoney.com）",
+ "note": "舆情热度仅供展示，未进入选股与验证逻辑",
+ "summary": {
+  "n": 50,
+  "with_quote": 50,
+  "up": 47,
+  "down": 3,
+  "avg_chg_pct": 15.3,
+  "new_entries": 34
+ },
+ "items": [
+  {
+   "rank": 1,
+   "code": "601360",
+   "name": "三六零",
+   "price": 11.04,
+   "chg_pct": 9.96,
+   "rank_prev": 9,
+   "rank_delta": 8,
+   "is_new": false
+  },
+  {
+   "rank": 2,
+   "code": "002212",
+   "name": "天融信",
+   "price": 11.47,
+   "chg_pct": 9.97,
+   "rank_prev": 4,
+   "rank_delta": 2,
+   "is_new": false
+  },
+  {
+   "rank": 3,
+   "code": "000938",
+   "name": "紫光股份",
+   "price": 27.9,
+   "chg_pct": 10.02,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 4,
+   "code": "000158",
+   "name": "常山北明",
+   "price": 16.1,
+   "chg_pct": 9.97,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 5,
+   "code": "603993",
+   "name": "洛阳钼业",
+   "price": 13.38,
+   "chg_pct": 10.03,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 6,
+   "code": "002439",
+   "name": "启明星辰",
+   "price": 22.82,
+   "chg_pct": 7.14,
+   "rank_prev": 1,
+   "rank_delta": -5,
+   "is_new": false
+  },
+  {
+   "rank": 7,
+   "code": "300017",
+   "name": "网宿科技",
+   "price": 23.41,
+   "chg_pct": 19.99,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 8,
+   "code": "600850",
+   "name": "电科数字",
+   "price": 18.65,
+   "chg_pct": 10.03,
+   "rank_prev": 7,
+   "rank_delta": -1,
+   "is_new": false
+  },
+  {
+   "rank": 9,
+   "code": "002268",
+   "name": "电科网安",
+   "price": 33.04,
+   "chg_pct": 5.9,
+   "rank_prev": 31,
+   "rank_delta": 22,
+   "is_new": false
+  },
+  {
+   "rank": 10,
+   "code": "002086",
+   "name": "东方海洋",
+   "price": 5.5,
+   "chg_pct": -9.98,
+   "rank_prev": 14,
+   "rank_delta": 4,
+   "is_new": false
+  },
+  {
+   "rank": 11,
+   "code": "000573",
+   "name": "粤宏远Ａ",
+   "price": 7.82,
+   "chg_pct": 9.99,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 12,
+   "code": "601899",
+   "name": "紫金矿业",
+   "price": 27.05,
+   "chg_pct": 8.9,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 13,
+   "code": "003029",
+   "name": "吉大正元",
+   "price": 31.42,
+   "chg_pct": 10.01,
+   "rank_prev": 5,
+   "rank_delta": -8,
+   "is_new": false
+  },
+  {
+   "rank": 14,
+   "code": "603232",
+   "name": "格尔软件",
+   "price": 28.18,
+   "chg_pct": 9.99,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 15,
+   "code": "000737",
+   "name": "北方铜业",
+   "price": 10.05,
+   "chg_pct": 9.96,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 16,
+   "code": "688561",
+   "name": "奇安信-U",
+   "price": 47.45,
+   "chg_pct": 20.01,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 17,
+   "code": "000888",
+   "name": "峨眉山Ａ",
+   "price": 23.28,
+   "chg_pct": 8.13,
+   "rank_prev": 33,
+   "rank_delta": 16,
+   "is_new": false
+  },
+  {
+   "rank": 18,
+   "code": "000547",
+   "name": "航天发展",
+   "price": 10.66,
+   "chg_pct": 10.01,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 19,
+   "code": "002197",
+   "name": "证通电子",
+   "price": 8.64,
+   "chg_pct": 10.06,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 20,
+   "code": "002164",
+   "name": "宁波东力",
+   "price": 28.58,
+   "chg_pct": 10.01,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 21,
+   "code": "002912",
+   "name": "中新赛克",
+   "price": 31.28,
+   "chg_pct": 9.99,
+   "rank_prev": 13,
+   "rank_delta": -8,
+   "is_new": false
+  },
+  {
+   "rank": 22,
+   "code": "002987",
+   "name": "京北方",
+   "price": 13.99,
+   "chg_pct": 9.98,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 23,
+   "code": "600588",
+   "name": "用友网络",
+   "price": 10.76,
+   "chg_pct": 10.02,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 24,
+   "code": "300768",
+   "name": "迪普科技",
+   "price": 25.13,
+   "chg_pct": 20.01,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 25,
+   "code": "000948",
+   "name": "南天信息",
+   "price": 16.83,
+   "chg_pct": 10.0,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 26,
+   "code": "300454",
+   "name": "深信服",
+   "price": 205.99,
+   "chg_pct": 15.66,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 27,
+   "code": "003040",
+   "name": "楚天龙",
+   "price": 14.72,
+   "chg_pct": 10.01,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 28,
+   "code": "000066",
+   "name": "中国长城",
+   "price": 13.86,
+   "chg_pct": 6.78,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 29,
+   "code": "601168",
+   "name": "西部矿业",
+   "price": 28.18,
+   "chg_pct": 9.99,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 30,
+   "code": "600362",
+   "name": "江西铜业",
+   "price": 31.28,
+   "chg_pct": 9.56,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 31,
+   "code": "603906",
+   "name": "龙蟠科技",
+   "price": 17.26,
+   "chg_pct": 1.23,
+   "rank_prev": 2,
+   "rank_delta": -29,
+   "is_new": false
+  },
+  {
+   "rank": 32,
+   "code": "001257",
+   "name": "盛龙股份",
+   "price": 20.82,
+   "chg_pct": 9.98,
+   "rank_prev": 15,
+   "rank_delta": -17,
+   "is_new": false
+  },
+  {
+   "rank": 33,
+   "code": "301698",
+   "name": "N宇隆",
+   "price": 31.13,
+   "chg_pct": 330.57,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 34,
+   "code": "000700",
+   "name": "模塑科技",
+   "price": 20.35,
+   "chg_pct": 10.0,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 35,
+   "code": "002467",
+   "name": "二六三",
+   "price": 6.11,
+   "chg_pct": -1.29,
+   "rank_prev": 21,
+   "rank_delta": -14,
+   "is_new": false
+  },
+  {
+   "rank": 36,
+   "code": "300369",
+   "name": "绿盟科技",
+   "price": 19.75,
+   "chg_pct": 13.9,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 37,
+   "code": "000555",
+   "name": "神州信息",
+   "price": 15.0,
+   "chg_pct": 6.99,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 38,
+   "code": "002242",
+   "name": "九阳股份",
+   "price": 21.93,
+   "chg_pct": -7.0,
+   "rank_prev": 32,
+   "rank_delta": -6,
+   "is_new": false
+  },
+  {
+   "rank": 39,
+   "code": "600571",
+   "name": "信雅达",
+   "price": 12.79,
+   "chg_pct": 9.97,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 40,
+   "code": "603496",
+   "name": "恒为科技",
+   "price": 23.49,
+   "chg_pct": 10.02,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 41,
+   "code": "002048",
+   "name": "宁波华翔",
+   "price": 22.86,
+   "chg_pct": 10.01,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 42,
+   "code": "002017",
+   "name": "东信和平",
+   "price": 22.42,
+   "chg_pct": 6.0,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 43,
+   "code": "002292",
+   "name": "奥飞娱乐",
+   "price": 8.91,
+   "chg_pct": 10.0,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 44,
+   "code": "000837",
+   "name": "秦川机床",
+   "price": 15.29,
+   "chg_pct": 0.2,
+   "rank_prev": 37,
+   "rank_delta": -7,
+   "is_new": false
+  },
+  {
+   "rank": 45,
+   "code": "002396",
+   "name": "星网锐捷",
+   "price": 29.98,
+   "chg_pct": 8.0,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 46,
+   "code": "600157",
+   "name": "永泰能源",
+   "price": 0.87,
+   "chg_pct": 1.16,
+   "rank_prev": 35,
+   "rank_delta": -11,
+   "is_new": false
+  },
+  {
+   "rank": 47,
+   "code": "300302",
+   "name": "同有科技",
+   "price": 24.02,
+   "chg_pct": 19.98,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 48,
+   "code": "002474",
+   "name": "榕基软件",
+   "price": 7.84,
+   "chg_pct": 3.16,
+   "rank_prev": 3,
+   "rank_delta": -45,
+   "is_new": false
+  },
+  {
+   "rank": 49,
+   "code": "603138",
+   "name": "海量数据",
+   "price": 17.41,
+   "chg_pct": 9.98,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  },
+  {
+   "rank": 50,
+   "code": "603803",
+   "name": "瑞斯康达",
+   "price": 8.53,
+   "chg_pct": 10.06,
+   "rank_prev": null,
+   "rank_delta": null,
+   "is_new": true
+  }
+ ]
+}
